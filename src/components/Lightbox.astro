@@ -1,0 +1,53 @@
+---
+import { ui, type Lang } from '../data/site';
+interface Props { lang: Lang }
+const t = ui[Astro.props.lang];
+---
+<dialog class="lightbox" aria-label={t.galleryTitle}>
+  <div class="lb-frame">
+    <img class="lb-img" alt="" />
+    <p class="lb-caption" aria-live="polite"></p>
+  </div>
+  <button type="button" class="lb-btn lb-close" aria-label={t.lbClose} title={t.lbClose}>✕</button>
+  <button type="button" class="lb-btn lb-prev" aria-label={t.lbPrev} title={t.lbPrev}>‹</button>
+  <button type="button" class="lb-btn lb-next" aria-label={t.lbNext} title={t.lbNext}>›</button>
+</dialog>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('dialog.lightbox');
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('a[data-lightbox]')];
+  if (dlg && links.length) {
+    const img = dlg.querySelector<HTMLImageElement>('.lb-img')!;
+    const cap = dlg.querySelector<HTMLElement>('.lb-caption')!;
+    let i = 0;
+    let opener: HTMLElement | null = null;
+    const show = (n: number) => {
+      i = (n + links.length) % links.length;
+      const a = links[i];
+      const thumb = a.querySelector('img');
+      img.src = a.href;
+      img.alt = thumb?.alt ?? '';
+      if (a.dataset.w) img.width = Number(a.dataset.w);
+      if (a.dataset.h) img.height = Number(a.dataset.h);
+      cap.textContent = `${a.dataset.caption ?? ''} (${i + 1}/${links.length})`;
+    };
+    links.forEach((a, n) =>
+      a.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        opener = a;
+        show(n);
+        dlg.showModal();
+      }),
+    );
+    dlg.querySelector('.lb-close')!.addEventListener('click', () => dlg.close());
+    dlg.querySelector('.lb-prev')!.addEventListener('click', () => show(i - 1));
+    dlg.querySelector('.lb-next')!.addEventListener('click', () => show(i + 1));
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(i - 1);
+      if (e.key === 'ArrowRight') show(i + 1);
+    });
+    dlg.addEventListener('close', () => { img.removeAttribute('src'); opener?.focus(); });
+  }
+</script>

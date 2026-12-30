@@ -1,9 +1,10 @@
 ---
-import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import ProjectIcon from './ProjectIcon.astro';
 import ProjectCard from './ProjectCard.astro';
-import { getProject, projects } from '../data/projects';
+import Shot from './Shot.astro';
+import Lightbox from './Lightbox.astro';
+import { getProject, projects, sharedDemoNote } from '../data/projects';
 import { homeHref, links, projectHref, ui, type Lang } from '../data/site';
 
 interface Props { lang: Lang; slug: string }
@@ -13,6 +14,22 @@ const p = getProject(slug);
 const path = projectHref(lang, slug);
 const altPath = projectHref(lang === 'ko' ? 'en' : 'ko', slug);
 const others = projects.filter((x) => x.slug !== slug);
+const primary = p.public && p.links
+  ? { href: p.links[0].href, label: p.links[0].label[lang] }
+  : { href: links.github, label: t.followCta };
+const secondary = p.public && p.links
+  ? { href: '#install', label: t.install }
+  : { href: '#features', label: t.featuresTitle };
+
+const toc = [
+  ['problems', t.problemsTitle],
+  ['features', t.featuresTitle],
+  ['flow', t.flowTitle],
+  ['platforms', t.platformsTitle],
+  ['differences', t.diffTitle],
+  ...(p.install ? [['install', t.install]] : []),
+  ['faq', t.faqTitle],
+] as const;
 
 const appLd = {
   '@context': 'https://schema.org',
@@ -21,72 +38,144 @@ const appLd = {
   description: p.tagline[lang],
   applicationCategory: 'DeveloperApplication',
   author: { '@type': 'Person', name: 'DongHyun Kim', url: links.github },
-  ...(p.public ? { softwareVersion: '1.5.0', license: 'https://opensource.org/licenses/MIT', codeRepository: 'https://github.com/mrkayhyun/gito' } : {}),
+  ...(p.public
+    ? { softwareVersion: '1.5.0', license: 'https://opensource.org/licenses/MIT', codeRepository: 'https://github.com/mrkayhyun/gito', operatingSystem: 'macOS, Linux, Windows' }
+    : {}),
+};
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: p.faq.map((f) => ({ '@type': 'Question', name: f.q[lang], acceptedAnswer: { '@type': 'Answer', text: f.a[lang] } })),
 };
 ---
 <Base lang={lang} path={path} altPath={altPath} title={p.name[lang]} description={`${p.tagline[lang]}. ${p.summary[lang]}`} og={`/og/${slug}.png`}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(appLd)} />
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqLd)} />
 
-  <article class="project wrap" style={`--accent:${p.accent}`}>
-    <nav class="crumb" aria-label={lang === 'ko' ? '이동 경로' : 'Breadcrumb'}><a href={`${homeHref(lang)}#projects`}>{t.backHome}</a></nav>
-
-    <header class="project-head">
-      <ProjectIcon slug={slug} size={64} />
-      <div>
-        <h1>{p.name[lang]}</h1>
-        <p class="lead">{p.tagline[lang]}</p>
-        <p class:list={['badge', p.public ? 'badge-public' : 'badge-dev']}><span class="visually-hidden">{t.status}: </span>{p.status[lang]}</p>
+  <article class="product" style={`--accent:${p.accent}`}>
+    <section class="p-hero" aria-labelledby="p-title">
+      <div class="wrap">
+        <nav class="crumb" aria-label={lang === 'ko' ? '이동 경로' : 'Breadcrumb'}><a href={`${homeHref(lang)}#projects`}>{t.backHome}</a></nav>
+        <div class="p-hero-grid">
+          <div class="p-hero-text">
+            <div class="p-name">
+              <ProjectIcon slug={slug} size={52} />
+              <span>{p.name[lang]}</span>
+              <span class:list={['badge', p.public ? 'badge-public' : 'badge-dev']}><span class="visually-hidden">{t.status}: </span>{p.status[lang]}</span>
+            </div>
+            <h1 id="p-title">{p.tagline[lang]}</h1>
+            <p class="lead">{p.summary[lang]}</p>
+            <div class="actions">
+              <a class="btn btn-primary" href={primary.href}>{primary.label}</a>
+              <a class="btn" href={secondary.href}>{secondary.label}</a>
+            </div>
+            {p.install && <pre class="hero-cmd" aria-label={t.install}><code>{p.install[0].code}</code></pre>}
+          </div>
+          <div class="p-hero-media">
+            {p.gif ? (
+              <figure class="shot">
+                <img src={p.gif.src} width={p.gif.width} height={p.gif.height} alt={p.gif.alt[lang]} loading="eager" decoding="async" fetchpriority="high" />
+                <figcaption>{p.gif.caption[lang]}</figcaption>
+              </figure>
+            ) : (
+              <Shot shot={p.cover} lang={lang} eager sizes="(max-width: 1000px) 100vw, 640px" />
+            )}
+          </div>
+        </div>
+        <p class="note">{p.shotNote[lang]} {!p.public && sharedDemoNote[lang]} {t.zoomHint}</p>
       </div>
-    </header>
+    </section>
 
-    <p class="summary">{p.summary[lang]}</p>
+    <nav class="toc wrap" aria-label={t.sectionNav}>
+      <ul>{toc.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}</ul>
+    </nav>
 
-    {p.public && p.links && (
-      <div class="actions">
-        <a class="btn btn-primary" href={p.links[0].href}>{p.links[0].label[lang]}</a>
-        <a class="btn" href={p.links[1].href}>{lang === 'ko' ? '릴리스 내려받기' : 'Download a release'}</a>
+    <section id="problems" class="p-section wrap" aria-labelledby="problems-title">
+      <h2 id="problems-title">{t.problemsTitle}</h2>
+      <div class="grid-3">
+        {p.problems.map((b) => (
+          <div class="panel">
+            <h3>{b.title[lang]}</h3>
+            <p>{b.body[lang]}</p>
+          </div>
+        ))}
       </div>
+    </section>
+
+    <section id="features" class="p-section wrap" aria-labelledby="features-title">
+      <h2 id="features-title">{t.featuresTitle}</h2>
+      <div class="features">
+        {p.features.map((f, i) => (
+          <div class:list={['feature', { 'no-shot': !f.shot, flip: i % 2 === 1 }]}>
+            <div class="feature-text">
+              <h3>{f.title[lang]}</h3>
+              <p>{f.body[lang]}</p>
+              {f.points && <ul class="checks">{f.points[lang].map((x) => <li>{x}</li>)}</ul>}
+            </div>
+            {f.shot && <Shot shot={f.shot} lang={lang} class="feature-shot" />}
+          </div>
+        ))}
+      </div>
+    </section>
+
+    {p.gallery.length > 0 && (
+      <section class="p-section wrap" aria-labelledby="gallery-title">
+        <h2 id="gallery-title">{t.galleryTitle}</h2>
+        <div class="gallery">
+          {p.gallery.map((s) => <Shot shot={s} lang={lang} sizes="(max-width: 700px) 100vw, 520px" />)}
+        </div>
+      </section>
     )}
 
-    <figure class="shot">
-      {p.gif && (
-        <img src={p.gif.src} width={p.gif.width} height={p.gif.height} alt={p.shotAlt[lang]} loading="eager" decoding="async" />
-      )}
-      {p.shot && (
-        <Image src={p.shot} alt={p.shotAlt[lang]} widths={[720, 1080, 1440, 2160]} sizes="(max-width: 1100px) 100vw, 1040px" loading="eager" />
-      )}
-      <figcaption>{p.shotCaption[lang]}</figcaption>
-    </figure>
+    <section id="flow" class="p-section wrap" aria-labelledby="flow-title">
+      <h2 id="flow-title">{t.flowTitle}</h2>
+      <ol class="flow">
+        {p.flow.map((s) => (
+          <li>
+            <h3>{s.title[lang]}</h3>
+            <p>{s.body[lang]}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
 
-    <div class="project-grid">
-      <section aria-labelledby="features-title">
-        <h2 id="features-title">{t.features}</h2>
-        <ul class="checks">{p.features[lang].map((f) => <li>{f}</li>)}</ul>
-      </section>
-
-      <aside class="side">
-        <section class="panel" aria-labelledby="tech-title">
-          <h2 id="tech-title" class="sub">{t.tech}</h2>
+    <section id="platforms" class="p-section wrap" aria-labelledby="platforms-title">
+      <h2 id="platforms-title">{t.platformsTitle}</h2>
+      <div class="split">
+        <table class="spec">
+          <tbody>
+            {p.platforms.map((r) => (
+              <tr><th scope="row">{r.label[lang]}</th><td>{r.value[lang]}</td></tr>
+            ))}
+          </tbody>
+        </table>
+        <div class="panel">
+          <h3 class="sub">{t.tech}</h3>
           <ul class="tags">{p.tech.map((x) => <li>{x}</li>)}</ul>
-        </section>
+          {p.public && p.links && (
+            <>
+              <h3 class="sub">{t.links}</h3>
+              <ul class="link-list">{p.links.map((l) => <li><a href={l.href}>{l.label[lang]}</a></li>)}</ul>
+            </>
+          )}
+        </div>
+      </div>
+    </section>
 
-        {p.public && p.links ? (
-          <section class="panel" aria-labelledby="links-title">
-            <h2 id="links-title" class="sub">{t.links}</h2>
-            <ul class="link-list">{p.links.map((l) => <li><a href={l.href}>{l.label[lang]}</a></li>)}</ul>
-          </section>
-        ) : (
-          <section class="panel" aria-labelledby="follow-title">
-            <h2 id="follow-title" class="sub">{t.status}: {p.status[lang]}</h2>
-            <p>{t.privateNote}</p>
-            <a class="btn btn-primary" href={links.github}>{t.followCta}</a>
-          </section>
-        )}
-      </aside>
-    </div>
+    <section id="differences" class="p-section wrap" aria-labelledby="diff-title">
+      <h2 id="diff-title">{t.diffTitle}</h2>
+      <div class="grid-3">
+        {p.differences.map((b) => (
+          <div class="panel accent-top">
+            <h3>{b.title[lang]}</h3>
+            <p>{b.body[lang]}</p>
+          </div>
+        ))}
+      </div>
+    </section>
 
     {p.install && (
-      <section aria-labelledby="install-title">
+      <section id="install" class="p-section wrap" aria-labelledby="install-title">
         <h2 id="install-title">{t.install}</h2>
         <p>{lang === 'ko' ? '터미널에서 git을 실행할 수 있어야 합니다. 아래 방법 중 하나로 설치하세요.' : 'You need Git on your PATH. Pick one method.'}</p>
         <dl class="install">
@@ -105,9 +194,37 @@ const appLd = {
       </section>
     )}
 
-    <section aria-labelledby="others-title" class="others">
+    <section id="faq" class="p-section wrap" aria-labelledby="faq-title">
+      <h2 id="faq-title">{t.faqTitle}</h2>
+      <div class="faq">
+        {p.faq.map((f) => (
+          <details>
+            <summary>{f.q[lang]}</summary>
+            <p>{f.a[lang]}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="cta-band" aria-labelledby="cta-title">
+      <div class="wrap cta-inner">
+        <div>
+          <h2 id="cta-title">{p.cta.title[lang]}</h2>
+          <p>{p.cta.body[lang]}</p>
+          {!p.public && <p class="muted">{t.privateNote}</p>}
+        </div>
+        <div class="actions">
+          <a class="btn btn-primary" href={primary.href}>{primary.label}</a>
+          {p.public && p.links && <a class="btn" href={p.links[1].href}>{lang === 'ko' ? '릴리스 내려받기' : 'Download a release'}</a>}
+        </div>
+      </div>
+    </section>
+
+    <section class="p-section wrap others" aria-labelledby="others-title">
       <h2 id="others-title">{t.otherProjects}</h2>
       <div class="cards cards-3">{others.map((o) => <ProjectCard project={o} lang={lang} />)}</div>
     </section>
   </article>
+
+  <Lightbox lang={lang} />
 </Base>

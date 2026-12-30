@@ -1,0 +1,33 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { Shot } from '../data/projects';
+import { ui, type Lang } from '../data/site';
+
+interface Props {
+  shot: Shot;
+  lang: Lang;
+  sizes?: string;
+  eager?: boolean;
+  class?: string;
+}
+const { shot, lang, sizes = '(max-width: 900px) 100vw, 640px', eager = false, class: cls } = Astro.props;
+const t = ui[lang];
+// Full-size WebP opened by the lightbox (or directly when JS is off).
+const full = await getImage({ src: shot.img, format: 'webp', width: Math.min(shot.img.width, 2400), quality: 82 });
+---
+<figure class:list={['shot', cls]}>
+  <a class="zoom" href={full.src} data-lightbox data-caption={shot.caption[lang]} data-w={full.attributes.width} data-h={full.attributes.height}>
+    <Image
+      src={shot.img}
+      alt={shot.alt[lang]}
+      widths={[480, 800, 1200, 1600]}
+      sizes={sizes}
+      quality={78}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : undefined}
+    />
+    <span class="zoom-badge" aria-hidden="true">⤢</span>
+    <span class="visually-hidden">({t.zoomOpen})</span>
+  </a>
+  <figcaption>{shot.caption[lang]}</figcaption>
+</figure>

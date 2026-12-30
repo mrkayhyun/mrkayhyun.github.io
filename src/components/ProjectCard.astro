@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import ProjectIcon from './ProjectIcon.astro';
 import type { Project } from '../data/projects';
 import { projectHref, ui, type Lang } from '../data/site';
@@ -9,14 +10,19 @@ const t = ui[lang];
 const href = projectHref(lang, p.slug);
 ---
 <article class="card" style={`--accent:${p.accent}`}>
-  <div class="card-top">
-    <ProjectIcon slug={p.slug} />
-    <span class:list={['badge', p.public ? 'badge-public' : 'badge-dev']}>{p.status[lang]}</span>
+  <div class="card-thumb">
+    <Image src={p.cover.img} alt="" widths={[400, 640, 900]} sizes="(max-width: 600px) 100vw, 300px" quality={70} loading="lazy" />
   </div>
-  <h3><a class="card-link" href={href}>{p.name[lang]}</a></h3>
-  <p class="card-tagline">{p.tagline[lang]}</p>
-  <ul class="tags" aria-label={t.tech}>
-    {p.tech.slice(0, 3).map((x) => <li>{x}</li>)}
-  </ul>
-  <span class="card-more" aria-hidden="true">{t.detail} →</span>
+  <div class="card-body">
+    <div class="card-top">
+      <ProjectIcon slug={p.slug} size={36} />
+      <span class:list={['badge', p.public ? 'badge-public' : 'badge-dev']}>{p.status[lang]}</span>
+    </div>
+    <h3><a class="card-link" href={href}>{p.name[lang]}</a></h3>
+    <p class="card-tagline">{p.tagline[lang]}</p>
+    <ul class="tags" aria-label={t.tech}>
+      {p.tech.slice(0, 3).map((x) => <li>{x}</li>)}
+    </ul>
+    <span class="card-more" aria-hidden="true">{t.detail} →</span>
+  </div>
 </article>

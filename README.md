@@ -19,5 +19,5 @@ node scripts/check-links.mjs --offline   # 내부 링크만
 
 - 소개 문구, 연락처: `src/data/site.ts`
 - 프로젝트 설명과 링크: `src/data/projects.ts`
-- 스크린샷: `src/assets/shots/`, Gito 데모 GIF는 `public/gito-demo.gif` (gito 저장소, MIT)
+- 스크린샷: `src/assets/shots/<제품>/*.webp` (합성 예시 데이터로 캡처), Gito 데모 GIF는 `public/gito-demo.gif` (gito 저장소, MIT)
 - OG 이미지: `public/og/`
