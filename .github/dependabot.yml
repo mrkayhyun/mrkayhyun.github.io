@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
+    ignore:
+      # domutils (fix in 4.1.0) and css-what (fix in 8.1.0) are pulled in only by
+      # astro@7 -> svgo@4 -> css-select@6, which pin domutils ^3 and css-what ^7.
+      # Dependabot can only "fix" them by downgrading astro 7 -> 5, so every
+      # security update for them fails. Remove these entries once an astro
+      # release depends on the patched versions.
+      - dependency-name: domutils
+      - dependency-name: css-what
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions-minor-patch:
+        update-types: [minor, patch]
