@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import { ui } from '../data/site';
+const ko = ui.ko;
+const en = ui.en;
+---
+<Base lang="ko" path="/404.html" title={ko.notFoundTitle} noindex>
+  <section class="wrap notfound">
+    <h1>404 · {ko.notFoundTitle}</h1>
+    <p>{ko.notFoundBody}</p>
+    <p><a class="btn btn-primary" href="/">{ko.notFoundHome}</a></p>
+    <p lang="en">{en.notFoundTitle}. <a href="/en/">{en.notFoundHome}</a></p>
+  </section>
+</Base>

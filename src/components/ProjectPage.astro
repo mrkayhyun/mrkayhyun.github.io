@@ -1,0 +1,113 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import ProjectIcon from './ProjectIcon.astro';
+import ProjectCard from './ProjectCard.astro';
+import { getProject, projects } from '../data/projects';
+import { homeHref, links, projectHref, ui, type Lang } from '../data/site';
+
+interface Props { lang: Lang; slug: string }
+const { lang, slug } = Astro.props;
+const t = ui[lang];
+const p = getProject(slug);
+const path = projectHref(lang, slug);
+const altPath = projectHref(lang === 'ko' ? 'en' : 'ko', slug);
+const others = projects.filter((x) => x.slug !== slug);
+
+const appLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: p.name.en,
+  description: p.tagline[lang],
+  applicationCategory: 'DeveloperApplication',
+  author: { '@type': 'Person', name: 'DongHyun Kim', url: links.github },
+  ...(p.public ? { softwareVersion: '1.5.0', license: 'https://opensource.org/licenses/MIT', codeRepository: 'https://github.com/mrkayhyun/gito' } : {}),
+};
+---
+<Base lang={lang} path={path} altPath={altPath} title={p.name[lang]} description={`${p.tagline[lang]}. ${p.summary[lang]}`} og={`/og/${slug}.png`}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(appLd)} />
+
+  <article class="project wrap" style={`--accent:${p.accent}`}>
+    <nav class="crumb" aria-label={lang === 'ko' ? '이동 경로' : 'Breadcrumb'}><a href={`${homeHref(lang)}#projects`}>{t.backHome}</a></nav>
+
+    <header class="project-head">
+      <ProjectIcon slug={slug} size={64} />
+      <div>
+        <h1>{p.name[lang]}</h1>
+        <p class="lead">{p.tagline[lang]}</p>
+        <p class:list={['badge', p.public ? 'badge-public' : 'badge-dev']}><span class="visually-hidden">{t.status}: </span>{p.status[lang]}</p>
+      </div>
+    </header>
+
+    <p class="summary">{p.summary[lang]}</p>
+
+    {p.public && p.links && (
+      <div class="actions">
+        <a class="btn btn-primary" href={p.links[0].href}>{p.links[0].label[lang]}</a>
+        <a class="btn" href={p.links[1].href}>{lang === 'ko' ? '릴리스 내려받기' : 'Download a release'}</a>
+      </div>
+    )}
+
+    <figure class="shot">
+      {p.gif && (
+        <img src={p.gif.src} width={p.gif.width} height={p.gif.height} alt={p.shotAlt[lang]} loading="eager" decoding="async" />
+      )}
+      {p.shot && (
+        <Image src={p.shot} alt={p.shotAlt[lang]} widths={[720, 1080, 1440, 2160]} sizes="(max-width: 1100px) 100vw, 1040px" loading="eager" />
+      )}
+      <figcaption>{p.shotCaption[lang]}</figcaption>
+    </figure>
+
+    <div class="project-grid">
+      <section aria-labelledby="features-title">
+        <h2 id="features-title">{t.features}</h2>
+        <ul class="checks">{p.features[lang].map((f) => <li>{f}</li>)}</ul>
+      </section>
+
+      <aside class="side">
+        <section class="panel" aria-labelledby="tech-title">
+          <h2 id="tech-title" class="sub">{t.tech}</h2>
+          <ul class="tags">{p.tech.map((x) => <li>{x}</li>)}</ul>
+        </section>
+
+        {p.public && p.links ? (
+          <section class="panel" aria-labelledby="links-title">
+            <h2 id="links-title" class="sub">{t.links}</h2>
+            <ul class="link-list">{p.links.map((l) => <li><a href={l.href}>{l.label[lang]}</a></li>)}</ul>
+          </section>
+        ) : (
+          <section class="panel" aria-labelledby="follow-title">
+            <h2 id="follow-title" class="sub">{t.status}: {p.status[lang]}</h2>
+            <p>{t.privateNote}</p>
+            <a class="btn btn-primary" href={links.github}>{t.followCta}</a>
+          </section>
+        )}
+      </aside>
+    </div>
+
+    {p.install && (
+      <section aria-labelledby="install-title">
+        <h2 id="install-title">{t.install}</h2>
+        <p>{lang === 'ko' ? '터미널에서 git을 실행할 수 있어야 합니다. 아래 방법 중 하나로 설치하세요.' : 'You need Git on your PATH. Pick one method.'}</p>
+        <dl class="install">
+          {p.install.map((i) => (
+            <>
+              <dt>{i.label[lang]}</dt>
+              <dd><pre><code>{i.code}</code></pre></dd>
+            </>
+          ))}
+        </dl>
+        <p>
+          {lang === 'ko' ? 'Windows에서는 ' : 'On Windows, download the archive for your CPU from the '}
+          <a href="https://github.com/mrkayhyun/gito/releases/latest">{lang === 'ko' ? '최신 릴리스' : 'latest release'}</a>
+          {lang === 'ko' ? '에서 CPU에 맞는 압축 파일을 내려받아 실행 파일을 PATH에 넣으세요.' : ' and put the binary on your PATH.'}
+        </p>
+      </section>
+    )}
+
+    <section aria-labelledby="others-title" class="others">
+      <h2 id="others-title">{t.otherProjects}</h2>
+      <div class="cards cards-3">{others.map((o) => <ProjectCard project={o} lang={lang} />)}</div>
+    </section>
+  </article>
+</Base>

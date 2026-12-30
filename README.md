@@ -1,2 +1,23 @@
 # mrkayhyun.github.io
-DongHyun Kim — 오픈소스 프로젝트 소개 (Gito, Lumen, Stratum, 결)
+
+DongHyun Kim의 소개와 개인 프로젝트(Gito, Lumen, Stratum, 결)를 모은 사이트입니다. https://mrkayhyun.github.io
+
+- Astro 정적 사이트, 한국어(`/`)와 영어(`/en/`)
+- `main`에 push하면 GitHub Actions가 빌드해 GitHub Pages에 배포합니다 (`.github/workflows/deploy.yml`)
+
+## 로컬 실행
+
+```bash
+npm ci
+npm run dev        # http://localhost:4321
+npm run build      # dist/
+npm run check:links             # 빌드 결과의 내부·외부 링크 검사
+node scripts/check-links.mjs --offline   # 내부 링크만
+```
+
+## 내용 고치기
+
+- 소개 문구, 연락처: `src/data/site.ts`
+- 프로젝트 설명과 링크: `src/data/projects.ts`
+- 스크린샷: `src/assets/shots/`, Gito 데모 GIF는 `public/gito-demo.gif` (gito 저장소, MIT)
+- OG 이미지: `public/og/`
