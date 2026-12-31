@@ -24,6 +24,7 @@ const secondary = p.public && p.links
 const toc = [
   ['problems', t.problemsTitle],
   ['features', t.featuresTitle],
+  ...(p.benchmark ? [['benchmark', t.benchTitle]] : []),
   ['flow', t.flowTitle],
   ['platforms', t.platformsTitle],
   ['differences', t.diffTitle],
@@ -123,6 +124,38 @@ const faqLd = {
         <h2 id="gallery-title">{t.galleryTitle}</h2>
         <div class="gallery">
           {p.gallery.map((s) => <Shot shot={s} lang={lang} sizes="(max-width: 700px) 100vw, 520px" />)}
+        </div>
+      </section>
+    )}
+
+    {p.benchmark && (
+      <section id="benchmark" class="p-section wrap" aria-labelledby="bench-title">
+        <h2 id="bench-title">{t.benchTitle}</h2>
+        <p class="section-lead">{p.benchmark.lead[lang]}</p>
+        <div class="bench">
+          {p.benchmark.tables.map((tb, i) => (
+            <div class="bench-item">
+              <div class="bench-scroll" role="region" tabindex="0" aria-labelledby={`bench-cap-${i}`}>
+                <table class="bench-table">
+                  <caption id={`bench-cap-${i}`}>{tb.title[lang]}</caption>
+                  <thead>
+                    <tr><th scope="col">{t.benchMeasure}</th>{tb.head.map((h) => <th scope="col">{h}</th>)}</tr>
+                  </thead>
+                  <tbody>
+                    {tb.rows.map((r) => (
+                      <tr><th scope="row">{r.label[lang]}</th>{r.values.map((v) => <td>{v[lang]}</td>)}</tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {tb.note && <p class="bench-note">{tb.note[lang]}</p>}
+            </div>
+          ))}
+        </div>
+        <div class="panel bench-method">
+          <h3>{t.benchMethod}</h3>
+          <ul>{p.benchmark.method[lang].map((x) => <li>{x}</li>)}</ul>
+          {p.benchmark.footnote && <p class="bench-note">{p.benchmark.footnote[lang]}</p>}
         </div>
       </section>
     )}

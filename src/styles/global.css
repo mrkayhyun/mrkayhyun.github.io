@@ -253,6 +253,20 @@ pre { margin: 0; padding: 0.85rem 1rem; background: var(--bg-soft); border: 1px 
 .spec th, .spec td { text-align: left; vertical-align: top; padding: 0.75rem 0.5rem; border-bottom: 1px solid var(--line); }
 .spec th { width: 32%; color: var(--muted); font-weight: 600; }
 
+.bench { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; margin-bottom: 1.5rem; }
+.bench-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.bench-scroll:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.bench-table { width: 100%; min-width: 560px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.bench-table caption { caption-side: top; text-align: left; font-weight: 700; padding: 0.9rem 1rem 0.4rem; }
+.bench-table th, .bench-table td { padding: 0.6rem 1rem; border-top: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.bench-table th:first-child { text-align: left; white-space: normal; }
+.bench-table thead th { color: var(--muted); font-weight: 600; font-size: 0.92rem; }
+.bench-table tbody th { font-weight: 600; }
+.bench-note { color: var(--muted); font-size: 0.92rem; margin: 0.5rem 0 0; }
+.bench-method h3 { margin-top: 0; font-size: 1.05rem; }
+.bench-method ul { margin: 0; padding-left: 1.2rem; color: var(--muted); }
+.bench-method li + li { margin-top: 0.35rem; }
+
 .faq { display: grid; gap: 0.6rem; max-width: 860px; }
 .faq details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0 1.1rem; }
 .faq summary { cursor: pointer; font-weight: 600; padding: 0.9rem 0; list-style-position: outside; }

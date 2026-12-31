@@ -18,6 +18,8 @@ import lumenSettings from '../assets/shots/lumen/settings.webp';
 import lumenDark from '../assets/shots/lumen/dark-inspector.webp';
 import lumenCompletion from '../assets/shots/lumen/completion.webp';
 import lumenTable from '../assets/shots/lumen/table.webp';
+import lumenPreflight from '../assets/shots/lumen/preflight.webp';
+import lumenProdTx from '../assets/shots/lumen/prod-tx.webp';
 
 import stratumCanvas from '../assets/shots/stratum/canvas.webp';
 import stratumDdl from '../assets/shots/stratum/ddl.webp';
@@ -51,6 +53,20 @@ export interface Feature extends Block {
   shot?: Shot;
   points?: { ko: string[]; en: string[] };
 }
+export interface BenchTable {
+  title: Text;
+  /** Column headers after the row-label column (tool names). */
+  head: string[];
+  rows: { label: Text; values: Text[] }[];
+  note?: Text;
+}
+/** Measurements shown on a product page. Numbers only, with how they were taken. */
+export interface Benchmark {
+  lead: Text;
+  method: { ko: string[]; en: string[] };
+  tables: BenchTable[];
+  footnote?: Text;
+}
 export interface Project {
   slug: 'gito' | 'lumen' | 'stratum' | 'gyeol';
   name: Text;
@@ -74,6 +90,7 @@ export interface Project {
   differences: Block[];
   faq: { q: Text; a: Text }[];
   gallery: Shot[];
+  benchmark?: Benchmark;
   install?: { label: Text; code: string }[];
   links?: { label: Text; href: string }[];
   cta: { title: Text; body: Text };
@@ -318,8 +335,8 @@ export const projects: Project[] = [
       caption: L('100만 행 결과와 실행 통계(첫 배치 시간, 메모리, 디스크로 내린 양)', 'A one-million-row result with run statistics (first batch, memory, data spilled to disk)'),
     },
     shotNote: L(
-      '화면은 개발 중인 빌드를 DB 없이 도는 브라우저 데모 모드로 띄워 찍었습니다. 스키마와 행은 데모용으로 만든 가짜 데이터이고, 실제 DB에 연결한 화면이 아닙니다.',
-      'Screens come from an in-development build running in its browser demo mode, which needs no database. The schema and rows are fake demo data, not a real database connection.',
+      '화면은 개발 중인 빌드를 DB 없이 도는 브라우저 데모 모드로 띄워 찍었습니다. 스키마와 행은 데모용으로 만든 가짜 데이터이고, 연결 이름(demo-analytics, demo-prod)도 데모용입니다. 실제 DB에 연결한 화면이 아닙니다.',
+      'Screens come from an in-development build running in its browser demo mode, which needs no database. The schema and rows are fake demo data, and the connection names (demo-analytics, demo-prod) are demo names too. None of it is a real database connection.',
     ),
     problems: [
       {
@@ -328,7 +345,7 @@ export const projects: Project[] = [
       },
       {
         title: L('운영 DB에서 실수할까 걱정된다', 'Fear of mistakes on production'),
-        body: L('그리드 편집은 기본 키가 확인된 테이블에서만 열리고, 적용 전 변경 SQL을 미리 봅니다. 수동 트랜잭션으로 커밋·롤백을 직접 고를 수 있습니다.', 'Grid editing only opens on tables whose primary key is confirmed, and you preview the SQL before applying it. Manual transactions let you decide when to commit or roll back.'),
+        body: L('실행 전에 실행 계획을 읽어 무거운 쿼리와 되돌릴 수 없는 문장을 먼저 알려 줍니다. 그리드 편집은 기본 키가 확인된 테이블에서만 열리고, 적용 전 변경 SQL을 미리 봅니다. 수동 트랜잭션으로 커밋·롤백을 직접 고를 수 있습니다.', 'Before a query runs, Lumen reads its plan and flags heavy queries and statements that cannot be undone. Grid editing only opens on tables whose primary key is confirmed, and you preview the SQL before applying it. Manual transactions let you decide when to commit or roll back.'),
       },
       {
         title: L('도구가 무겁고 산만하다', 'Heavy, cluttered tools'),
@@ -364,12 +381,34 @@ export const projects: Project[] = [
         },
       },
       {
+        title: L('실행 전에 위험을 먼저 확인', 'See the risk before it runs'),
+        body: L('Run을 누르면 먼저 EXPLAIN으로 실행 계획만 읽고(쿼리는 실행하지 않습니다), 큰 테이블 전체 스캔, 조건 없는 조인, LIMIT 없는 큰 결과, WHERE 없는 UPDATE·DELETE 같은 위험을 한 확인 창에 모아 보여 줍니다. 그대로 실행하거나, LIMIT을 붙여 실행하거나, 취소할 수 있습니다.', 'When you press Run, Lumen first reads the plan with EXPLAIN (the query does not run) and collects risks such as a full scan of a large table, a join without a condition, a large result with no LIMIT, or an UPDATE or DELETE without WHERE into one dialog. You can run it anyway, run it with a LIMIT, or cancel.'),
+        points: {
+          ko: ['PostgreSQL, MySQL·MariaDB, SQLite의 실행 계획을 읽습니다', '경고 기준(예상 행 수, 비용)과 LIMIT 크기는 설정에서 바꿉니다', '계획을 읽지 못하거나 1.5초를 넘기면 계획 경고 없이 실행합니다(되돌릴 수 없는 문장 확인은 그대로 합니다)'],
+          en: ['Reads plans on PostgreSQL, MySQL/MariaDB and SQLite', 'Set the warning thresholds (estimated rows, cost) and the LIMIT size in Settings', 'If the plan cannot be read or takes over 1.5 s, the query runs without plan warnings (the check for statements that cannot be undone still applies)'],
+        },
+        shot: {
+          img: lumenPreflight,
+          alt: L('SELECT * FROM orders를 실행하려 하자 뜬 확인 창: 약 100만 행 전체 스캔, LIMIT 없음 경고와 Cancel, Run with LIMIT 1,000, Run anyway 버튼', 'Confirmation dialog for SELECT * FROM orders: warnings for a full scan of about 1,000,000 rows and no LIMIT, with Cancel, Run with LIMIT 1,000 and Run anyway buttons'),
+          caption: L('실행 전 쿼리 위험 확인 창', 'The pre-run risk check'),
+        },
+      },
+      {
+        title: L('운영 연결과 열린 트랜잭션이 한눈에', 'Production and open transactions at a glance'),
+        body: L('연결 이름에 prod가 들어가면 운영 연결로 보고, 상단 연결 표시와 상태 표시줄 왼쪽에 PROD 구역을 띄웁니다. 운영 연결에서 데이터를 바꾸는 쿼리는 실행 전에 한 번 더 묻고, 무거운 쿼리 경고 기준은 10배 엄격해집니다. 수동 트랜잭션이 열려 있으면 상태 표시줄에 TX 구역(Transaction open)이 켜집니다.', 'A connection whose name contains “prod” is treated as production: a PROD segment appears next to the connection name and at the left of the status bar. Queries that change data on it ask first, and the heavy-query thresholds become ten times stricter. While a manual transaction is open, a TX segment (Transaction open) lights up in the status bar.'),
+        shot: {
+          img: lumenProdTx,
+          alt: L('demo-prod 연결에서 수동 트랜잭션을 연 화면: 상단에 PROD 태그, 툴바에 TX open, 상태 표시줄 왼쪽에 PROD와 Transaction open 구역', 'The demo-prod connection with a manual transaction open: a PROD tag at the top, TX open in the toolbar, and PROD and Transaction open segments at the left of the status bar'),
+          caption: L('상태 표시줄의 PROD·TX 구역 (데모 연결 이름에 prod를 넣어 찍었습니다)', 'PROD and TX segments in the status bar (the demo connection is named with “prod” to show them)'),
+        },
+      },
+      {
         title: L('행 검사와 다크 테마', 'Row inspector and dark themes'),
-        body: L('행을 고르면 오른쪽에 컬럼별 값이 정리되고, NULL은 따로 표시됩니다. 테마는 라이트·다크·고대비를 포함해 9가지이며 고른 테마는 저장됩니다.', 'Select a row to see every column’s value on the right, with NULL marked clearly. There are nine themes, including light, dark and high contrast, and your choice is saved.'),
+        body: L('행을 고르면 오른쪽에 컬럼별 값이 정리되고, NULL은 따로 표시됩니다. 기본 테마는 Slate(다크)와 Slate Light(라이트)이고 OS 설정을 따릅니다. 고대비를 포함해 9가지 테마가 있으며 고른 테마는 저장됩니다.', 'Select a row to see every column’s value on the right, with NULL marked clearly. The default themes are Slate (dark) and Slate Light (light), following your OS setting. There are nine themes in all, including high contrast, and your choice is saved.'),
         shot: {
           img: lumenDark,
-          alt: L('Midnight 테마에서 4번째 행을 선택하자 오른쪽에 컬럼별 값이 표시된 화면', 'Midnight theme with row 4 selected and its values listed on the right'),
-          caption: L('Midnight 테마와 행 검사 패널', 'Midnight theme with the row inspector'),
+          alt: L('Slate 테마에서 4번째 행을 선택하자 오른쪽에 컬럼별 값이 표시된 화면', 'Slate theme with row 4 selected and its values listed on the right'),
+          caption: L('Slate(다크) 테마와 행 검사 패널', 'The Slate (dark) theme with the row inspector'),
         },
       },
       {
@@ -414,7 +453,7 @@ export const projects: Project[] = [
     ],
     differences: [
       { title: L('결과 크기에 덜 흔들리는 구조', 'Built for large results'), body: L('스트리밍, 화면 범위만 보내는 바이너리 전송, 메모리 한도를 넘으면 디스크로 내리는 결과 저장소를 Rust로 만들었습니다.', 'Streaming, a binary transfer of just the visible range, and a result store that spills to disk past a memory budget, all in Rust.') },
-      { title: L('안전한 편집이 기본값', 'Safe editing by default'), body: L('직접 입력한 SQL 결과는 읽기 전용이고, 탐색기에서 연 테이블만 기본 키 기준으로 편집합니다. 저장하지 않은 변경이 있으면 탭이나 창을 닫기 전에 묻습니다.', 'Results of hand-written SQL are read-only; only tables opened from the explorer can be edited, keyed by their primary key. Lumen asks before closing a tab or window with unsaved changes.') },
+      { title: L('안전한 편집이 기본값', 'Safe editing by default'), body: L('실행 전에 계획을 읽어 위험한 쿼리를 묻고, 직접 입력한 SQL 결과는 읽기 전용입니다. 탐색기에서 연 테이블만 기본 키 기준으로 편집하고, 저장하지 않은 변경이 있으면 탭이나 창을 닫기 전에 묻습니다.', 'Risky queries are caught from their plan before they run, and results of hand-written SQL are read-only. Only tables opened from the explorer can be edited, keyed by their primary key, and Lumen asks before closing a tab or window with unsaved changes.') },
       { title: L('수치로 보이는 성능', 'Performance you can see'), body: L('쿼리마다 첫 배치, 전체 시간, 메모리, 디스크 사용량, 스크롤 fps를 보여 줘서 무엇이 느린지 바로 알 수 있습니다.', 'Each query reports first batch, total time, memory, disk use and scroll fps, so you can tell what is slow.') },
     ],
     faq: [
@@ -431,6 +470,61 @@ export const projects: Project[] = [
         caption: L('탐색기에서 테이블 열기', 'Opening a table from the explorer'),
       },
     ],
+    benchmark: {
+      lead: L(
+        '2026년 12월 30일에 Lumen과 DBeaver, DataGrip, Beekeeper Studio를 같은 조건에서 잰 결과입니다. 기기 한 대에서 잰 값이라 다른 기기나 원격 DB에서는 달라질 수 있습니다.',
+        'Lumen, DBeaver, DataGrip and Beekeeper Studio, measured under the same conditions on December 30, 2026. These numbers come from one machine and may differ on other hardware or with a remote database.',
+      ),
+      method: {
+        ko: [
+          '기기: Apple M4 Pro(메모리 24 GB) 한 대, macOS',
+          'DB: 같은 기기의 Docker에서 돌린 PostgreSQL 17(설정 기본값). 합성 데이터만 썼고, 쿼리는 10만 행 × 7열, 100만 행 × 7열, 10만 행 × 60열 테이블에 대한 SELECT * 세 가지입니다.',
+          '도구: 개발 중인 Lumen 릴리스 빌드, DBeaver Community 26.3.1, DataGrip 2026.3, Beekeeper Studio Community 6.3.7. 연결만 추가하고 설정은 기본값 그대로 두었습니다.',
+          '기본 행 제한이 도구마다 다릅니다. Lumen은 결과 전체를 받으면서 첫 배치부터 그리고, DBeaver는 200행, DataGrip은 500행, Beekeeper Studio는 50,000행까지 화면에 올립니다. 그래서 첫 화면 시간은 쿼리 전체를 끝내는 시간이 아닙니다.',
+          '모든 도구를 같은 외부 계측기로 쟀습니다. 창을 60 fps로 캡처해 실행 키 입력부터 결과 그리드가 그려질 때까지를 재므로 오차는 한 프레임(약 17 ms)입니다. 쿼리 측정은 워밍업 1회를 뺀 3회의 중앙값입니다.',
+          '메모리는 앱과 보조 프로세스를 합친 물리 메모리 사용량(활동 모니터의 “메모리” 값)이고, 결과가 화면에 뜨고 1초 뒤에 쟀습니다.',
+        ],
+        en: [
+          'Machine: one Apple M4 Pro (24 GB memory) running macOS.',
+          'Database: PostgreSQL 17 with default settings, in Docker on the same machine. Synthetic data only; the queries are SELECT * on tables of 100,000 rows × 7 columns, 1,000,000 rows × 7 columns and 100,000 rows × 60 columns.',
+          'Tools: an in-development Lumen release build, DBeaver Community 26.3.1, DataGrip 2026.3 and Beekeeper Studio Community 6.3.7. Only a connection was added; every setting was left at its default.',
+          'Default row limits differ. Lumen fetches the whole result and draws from the first batch, DBeaver shows 200 rows, DataGrip 500 rows and Beekeeper Studio up to 50,000 rows. Time to first screen is therefore not the time to finish the query.',
+          'Every tool was measured with the same external probe. It captures the window at 60 fps and times from the run keystroke to the result grid being drawn, so the resolution is one frame (about 17 ms). Query numbers are the median of 3 runs after one warm-up run.',
+          'Memory is the physical footprint of the app and its helper processes (the “Memory” value in Activity Monitor), read one second after the result appeared.',
+        ],
+      },
+      tables: [
+        {
+          title: L('결과 첫 화면까지 걸린 시간 (ms, 3회 중앙값)', 'Time to first result screen (ms, median of 3)'),
+          head: ['Lumen', 'DBeaver', 'DataGrip', 'Beekeeper Studio'],
+          rows: [
+            { label: L('10만 행 × 7열', '100k rows × 7 columns'), values: [L('100', '100'), L('127', '127'), L('422', '422'), L('1,207', '1,207')] },
+            { label: L('100만 행 × 7열', '1M rows × 7 columns'), values: [L('91', '91'), L('134', '134'), L('431', '431'), L('2,079', '2,079')] },
+            { label: L('10만 행 × 60열', '100k rows × 60 columns'), values: [L('93', '93'), L('328', '328'), L('481', '481'), L('6,213', '6,213')] },
+            { label: L('화면에 올라간 행 (기본 설정)', 'Rows loaded into the grid (defaults)'), values: [L('전체(스트리밍)', 'All (streamed)'), L('200', '200'), L('500', '500'), L('50,000', '50,000')] },
+          ],
+        },
+        {
+          title: L('결과 표시 후 메모리 (MB)', 'Memory after the result is shown (MB)'),
+          head: ['Lumen', 'DBeaver', 'DataGrip', 'Beekeeper Studio'],
+          rows: [
+            { label: L('10만 행 × 7열', '100k rows × 7 columns'), values: [L('369', '369'), L('857', '857'), L('1,960', '1,960'), L('1,509', '1,509')] },
+            { label: L('100만 행 × 7열', '1M rows × 7 columns'), values: [L('390', '390'), L('862', '862'), L('1,979', '1,979'), L('1,816', '1,816')] },
+            { label: L('10만 행 × 60열', '100k rows × 60 columns'), values: [L('404', '404'), L('865', '865'), L('1,968', '1,968'), L('2,945', '2,945')] },
+          ],
+          note: L('결과 탭을 다루는 방식이 도구마다 달라, 같은 앱에서 앞서 실행한 결과가 일부 남아 있을 수 있습니다.', 'Tools handle result tabs differently, so part of an earlier result in the same app may still be in memory.'),
+        },
+        {
+          title: L('콜드 스타트: 앱 실행부터 창이 뜰 때까지 (ms, 3회 중앙값)', 'Cold start: launch to window shown (ms, median of 3)'),
+          head: ['Lumen', 'DBeaver'],
+          rows: [
+            { label: L('창 표시', 'Window shown'), values: [L('292', '292'), L('2,675', '2,675')] },
+          ],
+          note: L('Lumen과 DBeaver만 쟀습니다. 앱 프로세스가 없는 상태에서 시작했고, 디스크 캐시는 비우지 않았습니다.', 'Only Lumen and DBeaver were measured. Each launch started with no app process running; the disk cache was not cleared.'),
+        },
+      ],
+      footnote: L('아직 비교 값이 확정되지 않은 항목은 싣지 않았습니다.', 'Items whose comparison is not final yet are left out.'),
+    },
     cta: {
       title: L('베타 소식을 받아 보세요', 'Hear about the beta'),
       body: L('공개 일정과 베타 소식은 GitHub에서 가장 먼저 알립니다.', 'Release dates and beta news go out on GitHub first.'),
