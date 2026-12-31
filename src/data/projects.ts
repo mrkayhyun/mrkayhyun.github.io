@@ -10,6 +10,7 @@ import gitoConflict from '../assets/shots/gito/conflict.webp';
 import gitoBlame from '../assets/shots/gito/blame.webp';
 import gitoBranch from '../assets/shots/gito/branch.webp';
 import gitoDoctor from '../assets/shots/gito/doctor.webp';
+import gitoPr from '../assets/shots/gito/pr.webp';
 
 import lumenRun from '../assets/shots/lumen/run.webp';
 import lumenSearch from '../assets/shots/lumen/search.webp';
@@ -21,6 +22,8 @@ import lumenCompletion from '../assets/shots/lumen/completion.webp';
 import lumenTable from '../assets/shots/lumen/table.webp';
 import lumenPreflight from '../assets/shots/lumen/preflight.webp';
 import lumenProdTx from '../assets/shots/lumen/prod-tx.webp';
+import lumenCompare from '../assets/shots/lumen/schema-compare.webp';
+import lumenSyncScript from '../assets/shots/lumen/schema-sync-script.webp';
 
 import stratumCanvas from '../assets/shots/stratum/canvas.webp';
 import stratumDdl from '../assets/shots/stratum/ddl.webp';
@@ -145,8 +148,8 @@ export const projects: Project[] = [
       caption: L('gito 저장소에 있는 데모 영상입니다.', 'The demo recording from the gito repository.'),
     },
     shotNote: L(
-      '아래 화면은 예시용 저장소(가상의 작성자, example.com 메일)에서 찍었습니다. gito doctor 화면은 v1.6.1, 나머지는 v1.5.0입니다.',
-      'The screens below come from a sample repository with made-up authors and example.com addresses. The gito doctor screen is from v1.6.1; the others are from v1.5.0.',
+      '아래 화면은 예시용 저장소(가상의 작성자, example.com 메일)에서 찍었습니다. gito doctor 화면은 v1.6.1, gito pr 화면은 main 빌드, 나머지는 v1.5.0입니다. gito pr 화면은 GitHub을 부르지 않는 가짜 gh로 만든 예시 데이터입니다.',
+      'The screens below come from a sample repository with made-up authors and example.com addresses. The gito doctor screen is from v1.6.1, the gito pr screen from a main build, and the others from v1.5.0. The gito pr screen shows sample data from a fake gh that never calls GitHub.',
     ),
     problems: [
       {
@@ -269,6 +272,22 @@ export const projects: Project[] = [
         },
       },
       {
+        title: L('GitHub PR 화면 (gito pr) · 다음 릴리스에 포함 예정', 'GitHub pull requests (gito pr) · coming in the next release'),
+        body: L(
+          'gito pr은 설치된 GitHub CLI(gh)를 통해 지금 브랜치의 PR(상태, 리뷰 결정, 체크 결과, 브랜치, 설명), 내가 연 PR, 내 리뷰를 기다리는 PR을 한 화면에서 보여 줍니다. 목록에서 PR을 골라 확인 후 체크아웃하고, n으로 지금 브랜치의 PR을 만듭니다. 토큰은 gito가 읽거나 저장하지 않고 gh가 다룹니다. main 브랜치에 병합된 기능이라 Homebrew나 릴리스 파일로 설치한 v1.6.1에는 아직 없습니다.',
+          'gito pr uses your installed GitHub CLI (gh) to show the current branch’s pull request (state, review decision, checks, branches, description), your open pull requests, and the ones waiting for your review. Pick one to check it out after a confirmation, or press n to open a pull request for the current branch. gh handles the token; gito never reads or stores it. It is merged on the main branch, so v1.6.1 from Homebrew or a release archive does not have it yet.',
+        ),
+        points: {
+          ko: ['다음 릴리스에 들어갈 예정입니다. 지금 쓰려면 main에서 빌드해야 합니다(go install github.com/mrkayhyun/gito@main)', 'gh가 없거나 로그인하지 않았으면 그렇다고 알려 주고 아무것도 하지 않습니다', 'PR 만들기와 체크아웃은 실행 전에 한 번 더 묻습니다'],
+          en: ['It will ship in the next release. To use it now, build from main (go install github.com/mrkayhyun/gito@main)', 'Without gh, or when gh is not logged in, the screen says so and does nothing else', 'Creating and checking out a pull request both ask for confirmation first'],
+        },
+        shot: {
+          img: gitoPr,
+          alt: L('gito pr의 현재 브랜치 화면: #42 feat(config): make read timeout configurable, 상태 OPEN, 리뷰 필요, 체크 통과 2개·진행 중 1개, feat/read-timeout → main', 'gito pr current-branch view: #42 feat(config): make read timeout configurable, state OPEN, review required, checks 2 passed and 1 pending, feat/read-timeout → main'),
+          caption: L('main 빌드의 gito pr (가짜 gh가 돌려준 예시 데이터)', 'gito pr from a main build (sample data from a fake gh)'),
+        },
+      },
+      {
         title: L('내려받은 파일의 출처 확인', 'Verify where a download came from'),
         body: L(
           'v1.6.1부터 릴리스 압축 파일마다 GitHub 아티팩트 증명(빌드 출처 정보, SLSA provenance)이 붙습니다. GitHub CLI로 gh attestation verify를 실행하면 그 파일이 이 저장소의 릴리스 워크플로에서 만들어졌는지 확인할 수 있습니다. checksums.txt로 하는 체크섬 확인도 그대로 할 수 있습니다.',
@@ -359,6 +378,7 @@ export const projects: Project[] = [
       body: L('한 줄이면 설치됩니다. 써 보고 불편한 점은 GitHub 이슈로 알려 주세요.', 'It installs with one command. Tell me what gets in your way through GitHub issues.'),
     },
     updates: [
+      { date: '2026-12-31', text: L('main에 gito pr(GitHub PR 화면) 병합, 다음 릴리스에 포함 예정 (v1.6.1에는 없음)', 'gito pr (GitHub pull request screen) merged on main; coming in the next release, not in v1.6.1') },
       { date: '2026-12-31', text: L('v1.6.1 릴리스: gito doctor로 설정 점검, 릴리스 파일 출처 증명(gh attestation verify)', 'v1.6.1 released: gito doctor checks your setup, and release archives carry verifiable build provenance (gh attestation verify)') },
     ],
   },
@@ -371,8 +391,8 @@ export const projects: Project[] = [
     status: L('개발 중 · 베타 준비', 'In development · beta prep'),
     tagline: L('큰 결과도 가볍게 다루는 데스크톱 DB 클라이언트', 'A desktop database client that stays light with large results'),
     summary: L(
-      'PostgreSQL, MySQL/MariaDB, SQLite에 연결해 SQL을 쓰고 실행하고, 스키마를 둘러보고, 결과를 편집합니다. Rust 코어가 결과를 나눠 받아 화면에 보이는 행만 그리기 때문에 100만 행 결과도 부드럽게 스크롤하는 것을 목표로 합니다.',
-      'Connect to PostgreSQL, MySQL/MariaDB or SQLite to write and run SQL, browse schemas and edit results. A Rust core fetches results in batches and only draws the visible rows, aiming to keep even a million-row result smooth to scroll.',
+      'PostgreSQL, MySQL/MariaDB, SQLite에 연결해 SQL을 쓰고 실행하고, 스키마를 둘러보고 비교하고, 결과를 편집합니다. Rust 코어가 결과를 나눠 받아 화면에 보이는 행만 그리기 때문에 100만 행 결과도 부드럽게 스크롤하는 것을 목표로 합니다.',
+      'Connect to PostgreSQL, MySQL/MariaDB or SQLite to write and run SQL, browse and compare schemas, and edit results. A Rust core fetches results in batches and only draws the visible rows, aiming to keep even a million-row result smooth to scroll.',
     ),
     tech: ['Rust', 'Tauri 2', 'React', 'TypeScript', 'CodeMirror 6'],
     accent: '#c2410c',
@@ -450,6 +470,19 @@ export const projects: Project[] = [
         },
       },
       {
+        title: L('스키마 비교와 동기화 스크립트', 'Compare schemas and build a sync script'),
+        body: L('왼쪽 레일의 Compare schemas에서 원본과 대상(두 연결, 또는 한 연결의 두 스키마)을 고르면 테이블과 뷰의 추가·삭제·변경이 트리로 나오고, 변경된 테이블은 컬럼·기본 키·FK·인덱스 단위로 펼쳐집니다. 고른 항목은 변경 표와 양쪽 DDL을 나란히 보여 줍니다. 체크한 항목만으로 동기화 스크립트를 만들어 대상 연결의 새 편집기 탭으로 엽니다. 스크립트는 그 자리에서 실행되지 않고, 탭에서 Run을 누르면 기존 실행 전 위험 점검을 그대로 거칩니다.', 'Open Compare schemas from the left rail and pick a source and a target (two connections, or two schemas on one). Added, removed and changed tables and views appear in a tree, and a changed table expands into columns, primary key, foreign keys and indexes. The selected item shows a change table and both DDLs side by side. A sync script built from only the checked items opens in a new editor tab on the target connection. Nothing runs there; pressing Run in that tab goes through the usual pre-run risk check.'),
+        points: {
+          ko: ['PostgreSQL, MySQL·MariaDB, SQLite (같은 엔진끼리 비교)', 'DROP(테이블·뷰·컬럼)은 처음 선택에서 빠져 있습니다', '데이터가 줄거나 실패할 수 있는 변경(타입 축소, NOT NULL 추가 등)은 화면과 스크립트에 WARNING으로 표시합니다'],
+          en: ['PostgreSQL, MySQL/MariaDB and SQLite (same engine on both sides)', 'DROP of tables, views and columns is left out of the initial selection', 'Changes that can lose data or fail, such as narrowing a type or adding NOT NULL, are marked WARNING on screen and in the script'],
+        },
+        shot: {
+          img: lumenCompare,
+          alt: L('Compare schemas 창: 원본 demo-analytics의 public, 대상 billing. 트리에 customers(변경), refunds(추가), tmp_import(삭제, 선택 안 됨), v_revenue_by_segment(변경). 오른쪽에 customers의 컬럼 변경 표와 양쪽 CREATE TABLE', 'Compare schemas: source public and target billing on demo-analytics. The tree lists customers (changed), refunds (added), tmp_import (removed, unchecked) and v_revenue_by_segment (changed); on the right, the column changes of customers and both CREATE TABLE statements'),
+          caption: L('스키마 비교 화면 (브라우저 데모 모드의 합성 비교 결과)', 'Schema comparison (a synthetic result from the browser demo mode)'),
+        },
+      },
+      {
         title: L('행 검사와 다크 테마', 'Row inspector and dark themes'),
         body: L('행을 고르면 오른쪽에 컬럼별 값이 정리되고, NULL은 따로 표시됩니다. 기본 테마는 Slate(다크)와 Slate Light(라이트)이고 OS 설정을 따릅니다. 고대비를 포함해 9가지 테마가 있으며 고른 테마는 저장됩니다.', 'Select a row to see every column’s value on the right, with NULL marked clearly. The default themes are Slate (dark) and Slate Light (light), following your OS setting. There are nine themes in all, including high contrast, and your choice is saved.'),
         shot: {
@@ -508,9 +541,15 @@ export const projects: Project[] = [
       { q: L('어떤 DB를 지원하나요?', 'Which databases are supported?'), a: L('PostgreSQL(Redshift·CockroachDB 방언 포함), MySQL, MariaDB, SQLite입니다.', 'PostgreSQL (including Redshift and CockroachDB dialects), MySQL, MariaDB and SQLite.') },
       { q: L('비밀번호는 어디에 저장되나요?', 'Where are passwords stored?'), a: L('“Remember password”를 켰을 때만 OS 키체인에 저장합니다. 연결 정보 파일에는 비밀번호를 넣지 않습니다.', 'Only in the OS keychain, and only if you turn on “Remember password”. The connection file never contains passwords.') },
       { q: L('Windows나 Linux 버전도 나오나요?', 'Will there be Windows or Linux builds?'), a: L('지금은 macOS를 먼저 준비하고 있고, 다른 OS는 아직 정하지 않았습니다.', 'macOS comes first. Other platforms are not decided yet.') },
-      { q: L('화면의 데이터는 실제 데이터인가요?', 'Is the data in the screenshots real?'), a: L('아닙니다. 브라우저 데모 모드가 만든 가짜 스키마와 합성 행입니다.', 'No. It is a fake schema with synthetic rows from the browser demo mode.') },
+      { q: L('화면의 데이터는 실제 데이터인가요?', 'Is the data in the screenshots real?'), a: L('아닙니다. 브라우저 데모 모드가 만든 가짜 스키마와 합성 행입니다. 스키마 비교 화면도 데모 모드에 들어 있는 합성 비교 결과입니다.', 'No. It is a fake schema with synthetic rows from the browser demo mode. The schema comparison screens also show the demo mode’s synthetic comparison.') },
+      { q: L('동기화 스크립트를 만들면 바로 DB가 바뀌나요?', 'Does building a sync script change the database?'), a: L('아니요. 스크립트는 편집기 탭으로만 열리고, 직접 검토한 뒤 Run을 눌러야 실행됩니다. 그때 되돌릴 수 없는 문장 확인과 운영 연결 확인, 실행 계획 점검을 거칩니다. PostgreSQL은 한 트랜잭션으로 실행할 수 있지만 MySQL·MariaDB는 DDL마다 자동 커밋된다는 점도 스크립트 머리말에 적어 줍니다.', 'No. It only opens in an editor tab; it runs when you review it and press Run, which goes through the checks for statements that cannot be undone, production connections and the plan. The script header also notes that PostgreSQL can run it in one transaction while MySQL and MariaDB commit each DDL statement.') },
     ],
     gallery: [
+      {
+        img: lumenSyncScript,
+        alt: L('대상 연결에 열린 sync_billing.sql 탭: WARNING 주석과 ALTER TABLE billing.customers, CREATE TABLE billing.refunds 문장', 'The sync_billing.sql tab on the target connection: a WARNING comment, ALTER TABLE billing.customers and CREATE TABLE billing.refunds statements'),
+        caption: L('편집기 탭으로 열린 동기화 스크립트 (아직 실행 전)', 'The sync script opened in an editor tab (not run yet)'),
+      },
       {
         img: lumenTable,
         alt: L('탐색기에서 orders 테이블을 더블클릭해 새 탭에서 연 화면', 'The orders table opened in a new tab from the explorer'),
@@ -591,6 +630,7 @@ export const projects: Project[] = [
       body: L('공개 일정과 베타 소식은 GitHub에서 가장 먼저 알립니다.', 'Release dates and beta news go out on GitHub first.'),
     },
     updates: [
+      { date: '2026-12-31', text: L('스키마 비교와 선택 항목만 담은 동기화 스크립트 (PostgreSQL·MySQL/MariaDB·SQLite)', 'Schema comparison and a sync script for just the items you pick (PostgreSQL, MySQL/MariaDB, SQLite)') },
       { date: '2026-12-31', text: L('휠 스크롤 첫 반응 개선: 100만 행에서 40.6 ms → 19.9 ms (p50)', 'Faster wheel-scroll response: 40.6 ms → 19.9 ms (p50) on a million rows') },
       { date: '2026-12-30', text: L('실행 전 쿼리 위험 점검: 실행 계획을 먼저 읽어 무거운 쿼리를 확인 창으로 알림', 'Pre-run risk check: reads the plan first and flags heavy queries in one dialog') },
     ],
