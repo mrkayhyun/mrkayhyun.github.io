@@ -4,13 +4,16 @@ import Base from '../layouts/Base.astro';
 import ProjectCard from './ProjectCard.astro';
 import avatar from '../assets/avatar.jpg';
 import { projects } from '../data/projects';
-import { links, stack, ui, type Lang } from '../data/site';
+import { links, projectHref, stack, ui, type Lang } from '../data/site';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang];
 const path = lang === 'ko' ? '/' : '/en/';
 const altPath = lang === 'ko' ? '/en/' : '/';
+const recent = projects
+  .flatMap((p) => p.updates.map((u) => ({ ...u, project: p })))
+  .sort((a, b) => b.date.localeCompare(a.date));
 
 const personLd = {
   '@context': 'https://schema.org',
@@ -58,6 +61,17 @@ const personLd = {
     <div class="cards">
       {projects.map((p) => <ProjectCard project={p} lang={lang} />)}
     </div>
+    <h3 class="sub" id="recent-title">{t.recentTitle}</h3>
+    <p class="section-lead">{t.recentLead}</p>
+    <ul class="recent" aria-labelledby="recent-title">
+      {recent.map((u) => (
+        <li>
+          <time datetime={u.date}>{u.date}</time>
+          <a href={projectHref(lang, u.project.slug)}>{u.project.name[lang]}</a>
+          <span>{u.text[lang]}</span>
+        </li>
+      ))}
+    </ul>
     <h3 class="sub">{t.moreTitle}</h3>
     <p><a href={links.sshmux}>sshmux</a>: {t.sshmuxDesc}</p>
   </section>

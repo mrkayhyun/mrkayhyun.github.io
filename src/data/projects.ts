@@ -9,6 +9,7 @@ import gitoCommitWizard from '../assets/shots/gito/commit-wizard.webp';
 import gitoConflict from '../assets/shots/gito/conflict.webp';
 import gitoBlame from '../assets/shots/gito/blame.webp';
 import gitoBranch from '../assets/shots/gito/branch.webp';
+import gitoDoctor from '../assets/shots/gito/doctor.webp';
 
 import lumenRun from '../assets/shots/lumen/run.webp';
 import lumenSearch from '../assets/shots/lumen/search.webp';
@@ -28,6 +29,10 @@ import stratumCompliance from '../assets/shots/stratum/compliance.webp';
 import stratumImport from '../assets/shots/stratum/import.webp';
 import stratumPhysical from '../assets/shots/stratum/physical.webp';
 import stratumDark from '../assets/shots/stratum/dark.webp';
+import stratumDbImport from '../assets/shots/stratum/db-import.webp';
+import stratumDbImportNotes from '../assets/shots/stratum/db-import-notes.webp';
+import stratumCloud from '../assets/shots/stratum/cloud.webp';
+import stratumTabConflict from '../assets/shots/stratum/tab-conflict.webp';
 
 import gyeolHome from '../assets/shots/gyeol/home.webp';
 import gyeolExamples from '../assets/shots/gyeol/examples.webp';
@@ -36,6 +41,9 @@ import gyeolProps from '../assets/shots/gyeol/properties.webp';
 import gyeolLint from '../assets/shots/gyeol/lint.webp';
 import gyeolSim from '../assets/shots/gyeol/simulation.webp';
 import gyeolExport from '../assets/shots/gyeol/export.webp';
+import gyeolValidation from '../assets/shots/gyeol/validation-panel.webp';
+import gyeolValidationRules from '../assets/shots/gyeol/validation-rules.webp';
+import gyeolImportWarning from '../assets/shots/gyeol/import-warning.webp';
 
 export type Text = { ko: string; en: string };
 const L = (ko: string, en: string): Text => ({ ko, en });
@@ -56,7 +64,7 @@ export interface Feature extends Block {
 export interface BenchTable {
   title: Text;
   /** Column headers after the row-label column (tool names). */
-  head: string[];
+  head: (string | Text)[];
   rows: { label: Text; values: Text[] }[];
   note?: Text;
 }
@@ -66,6 +74,11 @@ export interface Benchmark {
   method: { ko: string[]; en: string[] };
   tables: BenchTable[];
   footnote?: Text;
+}
+/** A merged or released change, newest first. Shown on the home page and product cards. */
+export interface Update {
+  date: string;
+  text: Text;
 }
 export interface Project {
   slug: 'gito' | 'lumen' | 'stratum' | 'gyeol';
@@ -94,6 +107,7 @@ export interface Project {
   install?: { label: Text; code: string }[];
   links?: { label: Text; href: string }[];
   cta: { title: Text; body: Text };
+  updates: Update[];
 }
 
 const demoNote = L(
@@ -107,7 +121,7 @@ export const projects: Project[] = [
     slug: 'gito',
     name: L('Gito', 'Gito'),
     public: true,
-    status: L('공개 · MIT · v1.5.0', 'Public · MIT · v1.5.0'),
+    status: L('공개 · MIT · v1.6.1', 'Public · MIT · v1.6.1'),
     tagline: L('터미널에서 필요한 Git 작업만 골라 실행하세요', 'Run just the Git task you need, right in the terminal'),
     summary: L(
       '같은 파일에서 필요한 부분만 커밋하고, 변경 이력을 검색하고, 충돌을 한 구간씩 해결하는 키보드 중심 Git TUI입니다. 명령마다 화면 하나가 열리고, 작업을 마치면 바로 셸로 돌아옵니다.',
@@ -131,8 +145,8 @@ export const projects: Project[] = [
       caption: L('gito 저장소에 있는 데모 영상입니다.', 'The demo recording from the gito repository.'),
     },
     shotNote: L(
-      '아래 화면은 예시용 저장소(가상의 작성자, example.com 메일)에서 gito v1.5.0을 실행해 찍었습니다.',
-      'The screens below come from gito v1.5.0 running in a sample repository with made-up authors and example.com addresses.',
+      '아래 화면은 예시용 저장소(가상의 작성자, example.com 메일)에서 찍었습니다. gito doctor 화면은 v1.6.1, 나머지는 v1.5.0입니다.',
+      'The screens below come from a sample repository with made-up authors and example.com addresses. The gito doctor screen is from v1.6.1; the others are from v1.5.0.',
     ),
     problems: [
       {
@@ -239,6 +253,33 @@ export const projects: Project[] = [
         },
       },
       {
+        title: L('gito doctor로 설정 점검', 'Check your setup with gito doctor'),
+        body: L(
+          '처음 설치했을 때나 무언가 동작하지 않을 때 gito doctor를 실행하면 Git 버전(2.23 이상), user.name·user.email, 쓰고 있는 설정 파일과 잘못된 값, 꺼졌거나 신뢰를 기다리는 훅, AI 커밋 제안 설정을 한 화면에 보여 줍니다. 줄마다 [ok]·[info]·[warn]·[fail]로 표시하고, [fail]이 있으면 종료 코드 1로 끝나서 스크립트에서도 쓸 수 있습니다.',
+          'Run gito doctor after installing or when something stops working. It reports the Git version (2.23 or newer), user.name and user.email, which config file is in use and any invalid values, hooks that are disabled or waiting for trust, and the AI commit settings. Each line is marked [ok], [info], [warn] or [fail], and it exits with code 1 when anything fails, so scripts can use it too.',
+        ),
+        points: {
+          ko: ['저장소 밖에서도 동작하고 네트워크 요청을 보내지 않습니다', 'API 키는 설정 여부(set/not set)만 표시합니다', '주소에 든 인증 정보는 지우고 보여 줍니다'],
+          en: ['Works outside a repository and makes no network requests', 'API keys are shown only as set or not set', 'Credentials embedded in a URL are stripped before printing'],
+        },
+        shot: {
+          img: gitoDoctor,
+          alt: L('gito doctor 출력: Git 항목은 모두 ok, gito.json 사용 중, 저장소 훅 1개가 신뢰를 기다린다는 warn, 로컬 AI 공급자 설정 ok', 'gito doctor output: all Git checks ok, gito.json in use, a warning that one repository hook waits for trust, and a local AI provider configured'),
+          caption: L('예시 저장소에서 실행한 gito doctor (v1.6.1)', 'gito doctor in the sample repository (v1.6.1)'),
+        },
+      },
+      {
+        title: L('내려받은 파일의 출처 확인', 'Verify where a download came from'),
+        body: L(
+          'v1.6.1부터 릴리스 압축 파일마다 GitHub 아티팩트 증명(빌드 출처 정보, SLSA provenance)이 붙습니다. GitHub CLI로 gh attestation verify를 실행하면 그 파일이 이 저장소의 릴리스 워크플로에서 만들어졌는지 확인할 수 있습니다. checksums.txt로 하는 체크섬 확인도 그대로 할 수 있습니다.',
+          'Starting with v1.6.1, every release archive carries a GitHub artifact attestation (signed build provenance, SLSA). Run gh attestation verify with the GitHub CLI to confirm the file was built by this repository’s release workflow. Checking against checksums.txt still works as before.',
+        ),
+        points: {
+          ko: ['예: gh attestation verify gito_1.6.1_darwin_arm64.tar.gz --repo mrkayhyun/gito'],
+          en: ['Example: gh attestation verify gito_1.6.1_darwin_arm64.tar.gz --repo mrkayhyun/gito'],
+        },
+      },
+      {
         title: L('런처 하나로 시작', 'One launcher for everything'),
         body: L(
           'gito만 실행하면 기본 명령 목록이 뜨고, 1–9·0으로 앞의 열 개를 바로 엽니다. 직접 등록한 훅은 그 아래에 붙습니다. branch, stash, tag, remote, reflog, blame, rebase, cherry-pick, undo, worktree, config도 같은 방식으로 다룹니다.',
@@ -252,7 +293,7 @@ export const projects: Project[] = [
       },
     ],
     flow: [
-      { title: L('설치', 'Install'), body: L('Homebrew, go install, 또는 릴리스 파일로 설치하고 gito version으로 확인합니다.', 'Install with Homebrew, go install or a release archive, then run gito version.') },
+      { title: L('설치', 'Install'), body: L('Homebrew, go install, 또는 릴리스 파일로 설치하고 gito version과 gito doctor로 확인합니다.', 'Install with Homebrew, go install or a release archive, then run gito version and gito doctor.') },
       { title: L('저장소에서 실행', 'Run it in a repository'), body: L('gito로 메뉴를 열거나 gito status, gito log src/처럼 바로 원하는 작업으로 들어갑니다.', 'Open the launcher with gito, or go straight to a task with gito status or gito log src/.') },
       { title: L('키보드로 작업', 'Work from the keyboard'), body: L('화면 위쪽에 그 화면에서 쓸 수 있는 키가 늘 표시됩니다.', 'The keys that work on each screen are always listed at the top.') },
       { title: L('셸로 복귀', 'Back to the shell'), body: L('q를 누르면 셸로 돌아옵니다. 다음 명령은 평소처럼 이어서 입력하면 됩니다.', 'Press q to return to the shell and carry on as usual.') },
@@ -282,6 +323,7 @@ export const projects: Project[] = [
     faq: [
       { q: L('Git을 대신하나요?', 'Does it replace Git?'), a: L('아니요. PATH에 있는 Git을 그대로 쓰고, 그 위에서 자주 하는 작업을 화면으로 다룹니다. 저장소 형식이나 설정은 바뀌지 않습니다.', 'No. It uses the Git on your PATH and gives frequent tasks a screen. Your repository and Git settings stay as they are.') },
       { q: L('Windows에서도 되나요?', 'Does it work on Windows?'), a: L('네. 릴리스 페이지에서 Windows용 압축 파일을 받아 실행 파일을 PATH에 넣으면 됩니다.', 'Yes. Download the Windows archive from the releases page and put the binary on your PATH.') },
+      { q: L('내려받은 파일이 정상인지 어떻게 확인하나요?', 'How do I check a downloaded archive?'), a: L('checksums.txt의 SHA-256 값과 비교하거나, GitHub CLI로 gh attestation verify <파일> --repo mrkayhyun/gito를 실행해 이 저장소의 릴리스 워크플로가 만든 파일인지 확인합니다. 출처 증명은 v1.6.1부터 붙습니다.', 'Compare it with the SHA-256 in checksums.txt, or run gh attestation verify <file> --repo mrkayhyun/gito with the GitHub CLI to confirm this repository’s release workflow built it. Attestations start with v1.6.1.') },
       { q: L('모든 파일에서 구간 스테이징이 되나요?', 'Can I stage hunks in any file?'), a: L('수정된 텍스트 파일에서 됩니다. 새 파일·삭제·이름 변경·바이너리·모드 변경·심볼릭 링크·서브모듈·충돌 파일은 파일 단위 작업이나 Git을 쓰세요.', 'It works on modified text files. For new, deleted or renamed files, binaries, mode changes, symlinks, submodules and conflicts, use file-level actions or Git.') },
       { q: L('커밋 메시지 제안을 쓰면 코드가 외부로 나가나요?', 'Does the commit suggestion send my code anywhere?'), a: L('공급자를 직접 설정하고 커밋 유형 화면에서 a를 눌렀을 때만 staged diff를 그 모델로 보냅니다. 설정하지 않으면 아무것도 보내지 않습니다. 보내기 전에 git diff --cached로 민감한 내용이 없는지 확인하세요.', 'Only if you configure a provider and press a on the type screen; then the staged diff goes to that model. Without a provider nothing is sent. Check git diff --cached for sensitive content first.') },
       { q: L('언어와 테마는 어떻게 바꾸나요?', 'How do I change the language or theme?'), a: L('gito config에서 바꾸거나 설정 파일의 lang(en/ko/ja/zh)과 theme(auto/light/dark)을 고칩니다. GITO_LANG, GITO_THEME 환경 변수도 됩니다.', 'Use gito config, or set lang (en/ko/ja/zh) and theme (auto/light/dark) in the config file. The GITO_LANG and GITO_THEME environment variables work too.') },
@@ -303,17 +345,22 @@ export const projects: Project[] = [
       { label: L('macOS · Linux (Homebrew)', 'macOS or Linux (Homebrew)'), code: 'brew install mrkayhyun/tap/gito' },
       { label: L('Go 1.24.7 이상', 'Go 1.24.7 or newer'), code: 'go install github.com/mrkayhyun/gito@latest' },
       { label: L('설치 확인', 'Check the install'), code: 'gito version' },
+      { label: L('설정 점검', 'Check your setup'), code: 'gito doctor' },
+      { label: L('릴리스 파일 출처 확인 (GitHub CLI)', 'Verify a release archive (GitHub CLI)'), code: 'gh attestation verify gito_1.6.1_darwin_arm64.tar.gz --repo mrkayhyun/gito' },
     ],
     links: [
       { label: L('GitHub 저장소', 'GitHub repository'), href: 'https://github.com/mrkayhyun/gito' },
       { label: L('최신 릴리스 (macOS·Linux·Windows 바이너리)', 'Latest release (macOS, Linux and Windows binaries)'), href: 'https://github.com/mrkayhyun/gito/releases/latest' },
-      { label: L('v1.5.0 릴리스 노트', 'v1.5.0 release notes'), href: 'https://github.com/mrkayhyun/gito/releases/tag/v1.5.0' },
+      { label: L('v1.6.1 릴리스 노트', 'v1.6.1 release notes'), href: 'https://github.com/mrkayhyun/gito/releases/tag/v1.6.1' },
       { label: L('명령어와 단축키 문서', 'Commands and key bindings'), href: 'https://github.com/mrkayhyun/gito/blob/main/docs/commands.md' },
     ],
     cta: {
       title: L('지금 바로 설치해 보세요', 'Try it now'),
       body: L('한 줄이면 설치됩니다. 써 보고 불편한 점은 GitHub 이슈로 알려 주세요.', 'It installs with one command. Tell me what gets in your way through GitHub issues.'),
     },
+    updates: [
+      { date: '2026-12-31', text: L('v1.6.1 릴리스: gito doctor로 설정 점검, 릴리스 파일 출처 증명(gh attestation verify)', 'v1.6.1 released: gito doctor checks your setup, and release archives carry verifiable build provenance (gh attestation verify)') },
+    ],
   },
 
   // ------------------------------------------------------------------ Lumen
@@ -355,7 +402,7 @@ export const projects: Project[] = [
     features: [
       {
         title: L('큰 결과도 끊김 없이', 'Large results without stalls'),
-        body: L('결과는 배치 단위로 스트리밍되고, 그리드는 지금 보이는 행만 바이너리로 받아 그립니다. 오른쪽 패널에서 첫 배치 시간, 전체 시간, 메모리 사용량, 디스크로 내린 양, 스크롤 fps를 바로 확인합니다. 실행 중인 쿼리는 취소할 수 있습니다.', 'Results stream in batches and the grid fetches only the rows on screen in a binary format. The side panel shows time to first batch, total time, memory, data spilled to disk and scroll fps. Running queries can be cancelled.'),
+        body: L('결과는 배치 단위로 스트리밍되고, 그리드는 지금 보이는 행만 바이너리로 받아 그립니다. 오른쪽 패널에서 첫 배치 시간, 전체 시간, 메모리 사용량, 디스크로 내린 양, 스크롤 fps를 바로 확인합니다. 실행 중인 쿼리는 취소할 수 있습니다. 휠을 굴린 뒤 그리드가 처음 바뀌기까지의 시간도 줄였습니다(아래 성능 측정).', 'Results stream in batches and the grid fetches only the rows on screen in a binary format. The side panel shows time to first batch, total time, memory, data spilled to disk and scroll fps. Running queries can be cancelled. The time from a wheel turn to the grid’s first change has also come down (see Performance below).'),
         shot: {
           img: lumenRun,
           alt: L('fulfilment_queue.sql 실행 결과 1,000,000행과 쿼리 통계 패널', 'fulfilment_queue.sql returning 1,000,000 rows, with the query statistics panel'),
@@ -472,8 +519,8 @@ export const projects: Project[] = [
     ],
     benchmark: {
       lead: L(
-        '2026년 12월 30일에 Lumen과 DBeaver, DataGrip, Beekeeper Studio를 같은 조건에서 잰 결과입니다. 기기 한 대에서 잰 값이라 다른 기기나 원격 DB에서는 달라질 수 있습니다.',
-        'Lumen, DBeaver, DataGrip and Beekeeper Studio, measured under the same conditions on December 30, 2026. These numbers come from one machine and may differ on other hardware or with a remote database.',
+        '2026년 12월 30일에 Lumen과 DBeaver, DataGrip, Beekeeper Studio를 같은 조건에서 잰 결과입니다. 스크롤 반응의 Lumen 값만 12월 31일 개선 뒤 같은 방법으로 다시 쟀습니다. 기기 한 대에서 잰 값이라 다른 기기나 원격 DB에서는 달라질 수 있습니다.',
+        'Lumen, DBeaver, DataGrip and Beekeeper Studio, measured under the same conditions on December 30, 2026. Only the Lumen scroll-response numbers were taken again with the same method after the December 31 improvement. These numbers come from one machine and may differ on other hardware or with a remote database.',
       ),
       method: {
         ko: [
@@ -483,6 +530,7 @@ export const projects: Project[] = [
           '기본 행 제한이 도구마다 다릅니다. Lumen은 결과 전체를 받으면서 첫 배치부터 그리고, DBeaver는 200행, DataGrip은 500행, Beekeeper Studio는 50,000행까지 화면에 올립니다. 그래서 첫 화면 시간은 쿼리 전체를 끝내는 시간이 아닙니다.',
           '모든 도구를 같은 외부 계측기로 쟀습니다. 창을 60 fps로 캡처해 실행 키 입력부터 결과 그리드가 그려질 때까지를 재므로 오차는 한 프레임(약 17 ms)입니다. 쿼리 측정은 워밍업 1회를 뺀 3회의 중앙값입니다.',
           '메모리는 앱과 보조 프로세스를 합친 물리 메모리 사용량(활동 모니터의 “메모리” 값)이고, 결과가 화면에 뜨고 1초 뒤에 쟀습니다.',
+          '스크롤 반응은 결과 그리드에 휠 이벤트(5줄)를 250 ms 간격으로 30번 보내고, 이벤트부터 그리드 영역이 처음 바뀐 프레임까지를 같은 60 fps 계측기로 쟀습니다. 한 회차의 중앙값(p50)을 구하고, 여러 회차의 중앙값을 적었습니다. Lumen은 릴리스 빌드를 두 번 띄워 3회씩, 모두 6회를 쟀고, 다른 도구는 3회입니다. 한 프레임 해상도라 ±17 ms 정도의 오차가 있습니다.',
         ],
         en: [
           'Machine: one Apple M4 Pro (24 GB memory) running macOS.',
@@ -491,6 +539,7 @@ export const projects: Project[] = [
           'Default row limits differ. Lumen fetches the whole result and draws from the first batch, DBeaver shows 200 rows, DataGrip 500 rows and Beekeeper Studio up to 50,000 rows. Time to first screen is therefore not the time to finish the query.',
           'Every tool was measured with the same external probe. It captures the window at 60 fps and times from the run keystroke to the result grid being drawn, so the resolution is one frame (about 17 ms). Query numbers are the median of 3 runs after one warm-up run.',
           'Memory is the physical footprint of the app and its helper processes (the “Memory” value in Activity Monitor), read one second after the result appeared.',
+          'Scroll response: 30 wheel events (5 lines each) were sent to the result grid 250 ms apart, and the same 60 fps probe timed each event to the first frame in which the grid area changed. Each round gives a median (p50); the table shows the median across rounds. Lumen was measured in 6 rounds (a release build launched twice, 3 rounds each); the other tools in 3. With one-frame resolution the error is about ±17 ms.',
         ],
       },
       tables: [
@@ -522,6 +571,18 @@ export const projects: Project[] = [
           ],
           note: L('Lumen과 DBeaver만 쟀습니다. 앱 프로세스가 없는 상태에서 시작했고, 디스크 캐시는 비우지 않았습니다.', 'Only Lumen and DBeaver were measured. Each launch started with no app process running; the disk cache was not cleared.'),
         },
+        {
+          title: L('스크롤 반응: 휠 이벤트부터 그리드 첫 변화까지 (ms, p50 중앙값)', 'Scroll response: wheel event to first grid change (ms, median p50)'),
+          head: [L('Lumen (개선 전)', 'Lumen (before)'), L('Lumen (현재)', 'Lumen (now)'), 'DBeaver', 'Beekeeper Studio'],
+          rows: [
+            { label: L('100만 행 × 7열', '1M rows × 7 columns'), values: [L('40.6', '40.6'), L('19.9', '19.9'), L('18.8', '18.8'), L('30.3', '30.3')] },
+            { label: L('10만 행 × 60열', '100k rows × 60 columns'), values: [L('39.1', '39.1'), L('25.4', '25.4'), L('미측정', 'not measured'), L('미측정', 'not measured')] },
+          ],
+          note: L(
+            '개선 내용: 그리드가 스크롤 이벤트와 같은 프레임에 다시 그리도록 바꿨습니다(이전에는 거의 매번 한 프레임 늦게 그렸습니다). DBeaver와 Beekeeper Studio 값은 12월 30일 측정값이고 다시 재지 않았습니다. DBeaver는 화면에 올린 200행 안에서, Beekeeper Studio는 메모리에 올린 50,000행 안에서 스크롤한 값이고, Lumen은 100만 행 전체 범위에서 화면에 필요한 행을 받아 오며 스크롤한 값입니다. DataGrip은 측정하지 못했습니다.',
+            'What changed: the grid now redraws in the same frame as the scroll event (before, it was almost always one frame late). The DBeaver and Beekeeper Studio numbers are from December 30 and were not measured again. DBeaver scrolls within the 200 rows it loaded and Beekeeper Studio within the 50,000 rows it keeps in memory, while Lumen scrolls over the full million rows, fetching the rows it needs. DataGrip could not be measured.',
+          ),
+        },
       ],
       footnote: L('아직 비교 값이 확정되지 않은 항목은 싣지 않았습니다.', 'Items whose comparison is not final yet are left out.'),
     },
@@ -529,6 +590,10 @@ export const projects: Project[] = [
       title: L('베타 소식을 받아 보세요', 'Hear about the beta'),
       body: L('공개 일정과 베타 소식은 GitHub에서 가장 먼저 알립니다.', 'Release dates and beta news go out on GitHub first.'),
     },
+    updates: [
+      { date: '2026-12-31', text: L('휠 스크롤 첫 반응 개선: 100만 행에서 40.6 ms → 19.9 ms (p50)', 'Faster wheel-scroll response: 40.6 ms → 19.9 ms (p50) on a million rows') },
+      { date: '2026-12-30', text: L('실행 전 쿼리 위험 점검: 실행 계획을 먼저 읽어 무거운 쿼리를 확인 창으로 알림', 'Pre-run risk check: reads the plan first and flags heavy queries in one dialog') },
+    ],
   },
 
   // ------------------------------------------------------------------ Stratum
@@ -539,8 +604,8 @@ export const projects: Project[] = [
     status: L('개발 중', 'In development'),
     tagline: L('표준 사전에 맞춰 설계하는 웹 ERD 모델러', 'A web ERD modeler that designs to your data standards'),
     summary: L(
-      '논리명을 입력하면 데이터 표준 사전에 따라 물리명과 도메인이 붙고, 관계를 그으면 FK가 자동으로 전파됩니다. 6개 DBMS의 DDL을 만들고 기존 DDL과 다른 모델러 파일을 가져올 수 있습니다. 작업은 브라우저에 자동 저장되며 서버 없이 동작합니다.',
-      'Type a logical name and the data standards dictionary fills in the physical name and domain; draw a relationship and the foreign key propagates. Generate DDL for six DBMSs and import existing DDL or files from other modelers. Work is saved in the browser automatically, with no server required.',
+      '논리명을 입력하면 데이터 표준 사전에 따라 물리명과 도메인이 붙고, 관계를 그으면 FK가 자동으로 전파됩니다. 6개 DBMS의 DDL을 만들고, 기존 DDL·다른 모델러 파일·실제 DB의 스키마를 가져올 수 있습니다. 작업은 브라우저에 자동 저장되고, 로그인하면 클라우드에도 저장할 수 있습니다.',
+      'Type a logical name and the data standards dictionary fills in the physical name and domain; draw a relationship and the foreign key propagates. Generate DDL for six DBMSs, and import existing DDL, files from other modelers or the schema of a live database. Work is saved in the browser automatically, and you can sign in to save it to the cloud as well.',
     ),
     tech: ['TypeScript', 'React 18', 'Vite', 'Zustand', 'elkjs'],
     accent: '#5b4ee6',
@@ -564,7 +629,7 @@ export const projects: Project[] = [
       },
       {
         title: L('모델과 DB가 따로 논다', 'Model and database drift apart'),
-        body: L('두 모델(스냅샷 포함)을 비교해 DBMS별 ALTER 스크립트를 규칙으로 만들어, 바뀐 부분만 반영할 수 있습니다.', 'Compare two models, including snapshots, to generate rule-based ALTER scripts for each DBMS and apply only what changed.'),
+        body: L('운영 중인 DB의 스키마를 읽기 전용으로 읽어 ERD로 가져오고, 두 모델(스냅샷 포함)을 비교해 DBMS별 ALTER 스크립트를 규칙으로 만들어 바뀐 부분만 반영할 수 있습니다.', 'Read the schema of a running database (read-only) into an ERD, and compare two models, including snapshots, to generate rule-based ALTER scripts for each DBMS and apply only what changed.'),
       },
     ],
     features: [
@@ -614,6 +679,46 @@ export const projects: Project[] = [
         },
       },
       {
+        title: L('실제 DB에서 ERD 가져오기', 'Import an ERD from a live database'),
+        body: L(
+          'PostgreSQL, MySQL, MariaDB의 테이블·컬럼·키·인덱스·주석을 ERD로 가져옵니다. 내 PC에서 도는 가져오기 명령이 읽기 전용 트랜잭션으로 카탈로그만 조회해 스키마 파일(JSON)을 만들고, 그 파일을 파일 ▸ 실제 DB에서 가져오기 창에 놓으면 자동 배치된 ERD가 됩니다. Stratum 웹 앱과 서버는 DB에 접속하지 않습니다.',
+          'Bring the tables, columns, keys, indexes and comments of PostgreSQL, MySQL or MariaDB into an ERD. An import command on your own computer queries only the catalog, inside a read-only transaction, and writes a schema file (JSON). Drop that file into File ▸ Import from a live database and it becomes an auto-arranged ERD. The Stratum web app and server never connect to your database.',
+        ),
+        points: {
+          ko: ['비밀번호는 터미널에서 묻고, 만든 파일에는 호스트·사용자·비밀번호가 들어가지 않습니다', '“고객번호 - 설명” 모양의 컬럼 주석은 논리명과 설명으로 나눠 넣고, 식별·비식별·1:1 관계를 FK와 키로 판단합니다', '식 인덱스처럼 옮기지 못한 항목은 가져오기 확인 사항 창에 목록으로 보여 줍니다'],
+          en: ['The password is asked for in the terminal, and the file contains no host, user or password', 'Column comments shaped like “name - description” become a logical name and a description; identifying, non-identifying and 1:1 relationships are inferred from the foreign keys and keys', 'Anything that could not be carried over, such as an expression index, is listed in an import notes window'],
+        },
+        shot: {
+          img: stratumDbImport,
+          alt: L('로컬 Docker의 합성 PostgreSQL 스키마에서 가져온 ERD: 고객, 상품, 주문, 주문상품, 결제 테이블과 FK 관계', 'An ERD imported from a synthetic PostgreSQL schema in local Docker: customer, product, orders, order_item and payment tables with their foreign keys'),
+          caption: L('합성 데모 스키마(demo_shop)를 가져온 결과. 사전에 등록하지 않은 이름이라 준수율은 0%입니다.', 'The synthetic demo_shop schema after import. Its names are not in the dictionary yet, so compliance shows 0%.'),
+        },
+      },
+      {
+        title: L('로그인과 클라우드 저장', 'Sign in and save to the cloud'),
+        body: L(
+          '이메일과 비밀번호로 가입하고 로그인하면 모델을 클라우드 프로젝트로 저장하고 다른 기기에서 이어서 열 수 있습니다. 저장할 때마다 리비전이 쌓여 이전 버전을 불러올 수 있고, 다른 곳에서 먼저 저장했으면 덮어쓰지 않고 새 프로젝트로 저장할지 최신본을 열지 묻습니다. 로그인하지 않아도 모든 편집 기능은 그대로 쓸 수 있습니다.',
+          'Sign up and sign in with an email and password to save a model as a cloud project and open it again on another device. Each save adds a revision you can load later, and if someone saved first elsewhere, Stratum asks whether to save yours as a new project or open the latest one instead of overwriting. Every editing feature works without signing in.',
+        ),
+        shot: {
+          img: stratumCloud,
+          alt: L('클라우드 프로젝트 창: 쇼핑몰 샘플, demo-주문 시스템, demo-회원 관리 프로젝트의 리비전, 엔터티·관계 수, 최근 저장 시각과 열기·버전·삭제 버튼', 'Cloud projects window: the shopping-mall sample, demo order system and demo member projects with revision, entity and relationship counts, last saved time and Open, Versions and Delete buttons'),
+          caption: L('클라우드 프로젝트 목록 (데모 계정과 데모 프로젝트)', 'The cloud project list (a demo account with demo projects)'),
+        },
+      },
+      {
+        title: L('여러 탭에서 열어도 서로 덮어쓰지 않음', 'Two tabs never overwrite each other'),
+        body: L(
+          '같은 브라우저의 다른 탭이 모델을 먼저 저장하면, 저장하지 않은 변경이 있는 탭은 자동 저장을 멈추고 다시 불러오기, 이 탭 것으로 유지, 이 탭 것을 사본 파일로 받고 다시 불러오기 중에서 고르게 합니다. 변경이 없는 탭은 다른 탭의 모델을 바로 따라갑니다. 저장 공간이 차서 자동 저장이 실패하면 상태 표시줄과 안내 창으로 알립니다.',
+          'When another tab in the same browser saves first, a tab with unsaved changes stops autosaving and lets you choose: reload, keep this tab’s model, or download this tab’s model as a copy and then reload. A tab without changes simply follows the other tab. If autosave fails because storage is full, the status bar and a dialog tell you.',
+        ),
+        shot: {
+          img: stratumTabConflict,
+          alt: L('다른 탭에서 모델을 저장했어요 창: 다시 불러오기, 이 탭 것으로 유지, 사본 파일로 받고 다시 불러오기 설명과 버튼', 'The “another tab saved this model” dialog explaining and offering reload, keep this tab’s model, and download a copy then reload'),
+          caption: L('두 탭에서 같은 모델을 고쳤을 때 뜨는 창', 'The dialog shown when two tabs edit the same model'),
+        },
+      },
+      {
         title: L('선택 사항: 내 키로 쓰는 AI', 'Optional AI with your own key'),
         body: L('AI는 꺼져 있는 것이 기본입니다. 직접 넣은 API 키나 로컬 모델(Ollama, LM Studio)로 자연어 → ERD, 모델 리뷰, 논리명·설명 채우기, 자연어 → SQL 등을 씁니다. 결과는 변경 미리보기로 먼저 보여 주고, 적용해도 실행 취소 한 번으로 되돌립니다. 키가 없으면 AI 요청을 보내지 않습니다.', 'AI is off by default. With your own API key or a local model (Ollama, LM Studio) you can turn a description into an ERD, review a model, fill in logical names and descriptions, or write SQL from plain language. Results appear as a change preview first, and one undo reverts them. Without a key, no AI request is sent.'),
       },
@@ -636,18 +741,20 @@ export const projects: Project[] = [
     platforms: [
       { label: L('실행 환경', 'Runs in'), value: L('최신 웹 브라우저 (정적 사이트, 서버 필요 없음)', 'A modern web browser (static site, no server needed)') },
       { label: L('오프라인', 'Offline'), value: L('더블클릭으로 여는 단일 HTML 파일 빌드', 'A single-HTML-file build you open by double-clicking') },
-      { label: L('저장', 'Storage'), value: L('브라우저 자동 저장, JSON 파일 저장·열기, 선택적으로 직접 준비한 PostgreSQL에 리비전 저장', 'Browser autosave, JSON file save and open, and optional revisioned storage in a PostgreSQL you run') },
+      { label: L('저장', 'Storage'), value: L('브라우저 자동 저장, JSON 파일 저장·열기, 로그인하면 클라우드 프로젝트(리비전 이력)', 'Browser autosave, JSON file save and open, and cloud projects with revision history when you sign in') },
+      { label: L('실제 DB 가져오기', 'Live database import'), value: L('PostgreSQL, MySQL, MariaDB (읽기 전용 조회)', 'PostgreSQL, MySQL, MariaDB (read-only queries)') },
       { label: L('DDL 대상', 'DDL targets'), value: L('MySQL, MariaDB, PostgreSQL, Oracle, SQL Server, SQLite', 'MySQL, MariaDB, PostgreSQL, Oracle, SQL Server, SQLite') },
       { label: L('배포 상태', 'Availability'), value: L('공개 전 (개발 중)', 'Not released yet (in development)') },
     ],
     differences: [
       { title: L('표준화 실무를 그대로', 'Built around data standards work'), body: L('표준 단어·도메인·용어 사전과 준수 검사, 정의서 산출물까지 국내 데이터 표준화 작업 방식에 맞췄습니다.', 'Standard words, domains and terms, compliance checks and spec-sheet deliverables follow how data standardization is done in Korean projects.') },
-      { title: L('로컬 우선', 'Local first'), body: L('모델은 내 브라우저와 파일에 남습니다. 계정이나 서버 없이 쓰고, 클라우드 저장은 원할 때만 켭니다.', 'Your model lives in your browser and your files. No account or server is needed; cloud storage is opt-in.') },
+      { title: L('로컬 우선', 'Local first'), body: L('모델은 내 브라우저와 파일에 남습니다. 계정 없이 모든 편집 기능을 쓰고, 클라우드 저장은 로그인해서 직접 저장할 때만 씁니다. 실제 DB 스키마도 내 PC에서 읽은 파일로만 가져옵니다.', 'Your model lives in your browser and your files. Every editing feature works without an account; the cloud is used only when you sign in and save. Live database schemas also arrive only as a file read on your own computer.') },
       { title: L('AI는 선택, 결과는 결정적', 'AI is optional; output is deterministic'), body: L('DDL과 ALTER 스크립트는 AI 없이 규칙으로 만듭니다. AI를 켜도 변경은 미리보기 후에만 반영됩니다.', 'DDL and ALTER scripts come from rules, not AI. Even with AI on, changes apply only after you preview them.') },
     ],
     faq: [
       { q: L('언제 쓸 수 있나요?', 'When can I use it?'), a: L('아직 개발 중입니다. 공개되면 GitHub에 먼저 알리겠습니다.', 'It is still in development. The release will be announced on GitHub first.') },
-      { q: L('내 모델이 서버로 올라가나요?', 'Is my model uploaded anywhere?'), a: L('기본으로는 아닙니다. 브라우저 저장소와 내려받은 파일에만 있습니다. 클라우드 저장을 직접 설정하거나 AI를 켰을 때만 그쪽으로 데이터가 갑니다.', 'Not by default. It stays in browser storage and files you download. Data leaves only if you set up cloud storage yourself or turn on AI.') },
+      { q: L('내 모델이 서버로 올라가나요?', 'Is my model uploaded anywhere?'), a: L('기본으로는 아닙니다. 브라우저 저장소와 내려받은 파일에만 있습니다. 로그인해서 클라우드에 저장하거나 AI를 켰을 때만 그쪽으로 데이터가 갑니다.', 'Not by default. It stays in browser storage and files you download. Data leaves only when you sign in and save to the cloud, or turn on AI.') },
+      { q: L('실제 DB에서 가져올 때 Stratum이 DB에 접속하나요?', 'Does Stratum connect to my database when importing?'), a: L('아니요. 내 PC에서 실행하는 가져오기 명령이 읽기 전용으로 스키마만 읽어 파일을 만들고, Stratum은 그 파일만 읽습니다. 데이터 행은 읽지 않고, 접속 정보는 파일에 남지 않습니다. 읽기 권한만 있는 계정을 쓰는 것을 권합니다.', 'No. An import command on your computer reads only the schema, read-only, and writes a file; Stratum reads just that file. No data rows are read and no connection details end up in the file. An account with read permission only is recommended.') },
       { q: L('AI 없이도 쓸 만한가요?', 'Is it useful without AI?'), a: L('네. 모든 기본 기능은 AI 없이 동작하고, AI 코드는 설정 창을 열 때까지 불러오지도 않습니다.', 'Yes. Every core feature works without AI, and the AI code is not even loaded until you open its settings.') },
       { q: L('erwin 파일을 가져올 수 있나요?', 'Can I import erwin files?'), a: L('erwin에서 XML로 저장하거나 DDL을 만들어 가져오면 됩니다. 바이너리 원본은 해당 도구에서 XML·정의서·DDL로 내보낸 뒤 가져오세요.', 'Save as XML or generate DDL in erwin and import that. For binary originals, export XML, a spec sheet or DDL from the tool first.') },
     ],
@@ -657,11 +764,20 @@ export const projects: Project[] = [
         alt: L('Stratum 캔버스 통합 보기', 'Stratum canvas, combined view'),
         caption: L('통합 보기: 논리명과 물리명을 함께', 'Combined view: logical and physical names together'),
       },
+      {
+        img: stratumDbImportNotes,
+        alt: L('가져오기 확인 사항 창: 식 인덱스 ix_customer_email_lower와 부분 인덱스 ix_orders_open을 다른 DBMS로 옮길 수 없어 건너뛰었다는 두 항목', 'Import notes window: two entries saying the expression index ix_customer_email_lower and the partial index ix_orders_open were skipped because they cannot move to another DBMS'),
+        caption: L('실제 DB 가져오기 뒤 옮기지 못한 항목 안내', 'Items that could not be carried over after a live database import'),
+      },
     ],
     cta: {
       title: L('공개 소식을 받아 보세요', 'Hear about the release'),
       body: L('공개 일정은 GitHub에서 가장 먼저 알립니다.', 'The release will be announced on GitHub first.'),
     },
+    updates: [
+      { date: '2026-12-31', text: L('실제 DB(PostgreSQL·MySQL·MariaDB)에서 ERD 가져오기', 'Import an ERD from a live PostgreSQL, MySQL or MariaDB database') },
+      { date: '2026-12-30', text: L('로그인·계정과 클라우드 저장, 여러 탭 덮어쓰기 충돌 보호', 'Sign-in, accounts and cloud saving, plus protection against tabs overwriting each other') },
+    ],
   },
 
   // ------------------------------------------------------------------ Gyeol
@@ -689,11 +805,11 @@ export const projects: Project[] = [
     problems: [
       {
         title: L('도구마다 파일이 안 맞는다', 'Files do not move between tools'),
-        body: L('BPMN 2.0 XML 표준 형식 그대로 저장해 Camunda Modeler, Bizagi, Signavio, ARIS, Visual Paradigm 등과 파일을 주고받을 수 있습니다.', 'Diagrams are saved as standard BPMN 2.0 XML, so files work with Camunda Modeler, Bizagi, Signavio, ARIS, Visual Paradigm and others.'),
+        body: L('BPMN 2.0 XML 표준 형식 그대로 저장해 Camunda Modeler, Bizagi, Signavio, ARIS, Visual Paradigm 등과 파일을 주고받을 수 있습니다. Camunda 7·8(Zeebe) 확장 속성이나 Signavio 확장이 든 파일을 열고 다시 저장해도 내용이 빠지지 않는지 자동 테스트로 확인합니다.', 'Diagrams are saved as standard BPMN 2.0 XML, so files work with Camunda Modeler, Bizagi, Signavio, ARIS, Visual Paradigm and others. Automated tests open and re-save files with Camunda 7 and 8 (Zeebe) extensions and Signavio extensions to check that nothing is lost.'),
       },
       {
         title: L('그린 흐름이 맞는지 확신이 없다', 'Is the diagram even right?'),
-        body: L('bpmnlint 권장 규칙 26개로 끊긴 요소, 시작·종료 누락, 암묵적 분기 같은 문제를 표시하고, 토큰 시뮬레이션으로 흐름을 한 단계씩 따라가 봅니다.', 'Twenty-six recommended bpmnlint rules flag disconnected elements, missing start or end events and implicit splits, and token simulation lets you follow the flow step by step.'),
+        body: L('bpmnlint 권장 규칙 26개와 결이 더한 “도달할 수 없는 요소” 규칙으로 끊긴 요소, 시작·종료 누락, 암묵적 분기 같은 문제를 검증 패널에 모아 보여 주고, 토큰 시뮬레이션으로 흐름을 한 단계씩 따라가 봅니다.', 'Twenty-six recommended bpmnlint rules plus Gyeol’s own “unreachable element” rule flag disconnected elements, missing start or end events and implicit splits in a validation panel, and token simulation lets you follow the flow step by step.'),
       },
       {
         title: L('다이어그램과 문서를 따로 만든다', 'Diagram and document are separate chores'),
@@ -720,12 +836,25 @@ export const projects: Project[] = [
         },
       },
       {
-        title: L('규칙 검증', 'Rule validation'),
-        body: L('검증 버튼을 누르면 bpmnlint 권장 규칙 26개로 다이어그램을 검사하고, 문제가 있는 요소에 오류·경고 배지를 붙입니다. 산업별 예제는 모두 오류·경고 없이 통과합니다.', 'Press Validate to check the diagram against 26 recommended bpmnlint rules; problem elements get error and warning badges. Every bundled example passes with no errors or warnings.'),
+        title: L('BPMN 검증 패널', 'BPMN validation panel'),
+        body: L('검증을 켜면 캔버스 옆에 검증 패널이 열리고, 문제가 오류·경고 순으로 한국어 문구, 요소 이름, 규칙과 함께 나열됩니다. 항목을 누르면 그 요소를 선택해 화면 가운데로 옮기고, 접힌 하위 프로세스 안에 있으면 그 안으로 들어갑니다. 규칙은 bpmnlint 권장 규칙 26개에 시작 이벤트에서 닿지 않는 요소를 잡는 결 규칙 하나를 더한 27개입니다. 산업별 예제는 모두 오류·경고 없이 통과합니다.', 'Turn on Validate and a validation panel opens beside the canvas, listing problems (errors first, then warnings) with a Korean message, the element name and the rule. Click an item to select that element and bring it to the center, stepping into a collapsed subprocess if needed. There are 27 rules: the 26 recommended bpmnlint rules plus one Gyeol rule for elements that cannot be reached from a start event. Every bundled example passes with no errors or warnings.'),
+        points: {
+          ko: ['규칙마다 끄기·경고·오류를 고르고, 그 설정은 .bpmn 파일 안에 함께 저장됩니다(다른 도구에서도 그대로 열립니다)', '설정 변경도 실행 취소할 수 있습니다', '원하면 PDF에는 “검증 요약” 쪽을, 정의서 엑셀에는 “검증 결과” 시트를 붙입니다', '검증 결과가 저장이나 내보내기를 막지는 않습니다'],
+          en: ['Set each rule to off, warning or error; the setting is saved inside the .bpmn file (other tools still open it)', 'Rule changes can be undone', 'Optionally add a “validation summary” page to the PDF and a “validation results” sheet to the spec spreadsheet', 'Validation never blocks saving or exporting'],
+        },
         shot: {
-          img: gyeolLint,
-          alt: L('시작 이벤트만 있는 새 다이어그램에 오류 배지가 붙고 검증 버튼에 오류 수가 표시된 화면', 'A new diagram with only a start event shows error badges, and the Validate button shows the count'),
-          caption: L('미완성 다이어그램에 붙은 오류 배지', 'Error badges on an unfinished diagram'),
+          img: gyeolValidation,
+          alt: L('demo-구매 요청 처리 다이어그램에서 검증 패널이 오류 7개(도달할 수 없는 요소, 암묵적 종료, 이름 없는 요소 등)를 나열하고 해당 요소에 오류 배지가 붙은 화면', 'The demo purchase request diagram with the validation panel listing seven errors (unreachable elements, implicit end, unnamed element and so on) and error badges on those elements'),
+          caption: L('일부러 문제를 남긴 데모 다이어그램을 검증한 화면', 'Validating a demo diagram with deliberate problems'),
+        },
+      },
+      {
+        title: L('해석하지 못한 내용이 있으면 먼저 알림', 'A warning when part of a file could not be read'),
+        body: L('다른 도구에서 만든 파일에 결이 해석하지 못한 요소나 속성이 있으면, 열 때 몇 건인지 알려 주고 다른 이름으로 저장하기를 권합니다. 그 상태로 원본 파일에 덮어쓰려 하면 사라질 내용을 보여 주며 한 번 더 묻고, 취소하면 쓰지 않습니다.', 'If a file from another tool contains elements or attributes Gyeol cannot read, opening it tells you how many and suggests saving under a new name. Trying to overwrite the original anyway shows what would be lost and asks again; cancel and nothing is written.'),
+        shot: {
+          img: gyeolImportWarning,
+          alt: L('파일을 열자 “해석하지 못한 내용 2건이 있습니다. 저장하면 그 내용은 사라질 수 있으니 다른 이름으로 저장을 권합니다” 알림이 뜬 화면', 'A notice after opening a file: two items could not be interpreted, they may be lost on save, so saving under a new name is recommended'),
+          caption: L('알 수 없는 확장 요소를 넣은 데모 파일을 연 화면', 'Opening a demo file that contains an unknown extension element'),
         },
       },
       {
@@ -765,7 +894,7 @@ export const projects: Project[] = [
     platforms: [
       { label: L('웹 (Chrome·Edge)', 'Web (Chrome, Edge)'), value: L('원래 파일에 바로 덮어쓰기 저장', 'Saves back to the original file') },
       { label: L('웹 (Safari·Firefox)', 'Web (Safari, Firefox)'), value: L('열기는 파일 선택, 저장은 다운로드', 'Opens via file picker, saves as a download') },
-      { label: L('데스크톱', 'Desktop'), value: L('macOS·Windows·Linux용 빌드. 최근 파일, .bpmn 더블클릭으로 열기, 닫기 전 저장 확인', 'Builds for macOS, Windows and Linux, with recent files, opening .bpmn by double-click and a save prompt on close') },
+      { label: L('데스크톱', 'Desktop'), value: L('macOS·Windows·Linux용 빌드. 최근 파일, .bpmn 더블클릭으로 열기, 창을 닫거나 메뉴·⌘Q로 종료할 때 저장하지 않은 탭 확인', 'Builds for macOS, Windows and Linux, with recent files, opening .bpmn by double-click, and a prompt about unsaved tabs when you close the window or quit from the menu or with ⌘Q') },
       { label: L('파일 형식', 'File format'), value: L('BPMN 2.0 XML (.bpmn)', 'BPMN 2.0 XML (.bpmn)') },
       { label: L('배포 상태', 'Availability'), value: L('공개 전 (개발 중)', 'Not released yet (in development)') },
     ],
@@ -776,11 +905,22 @@ export const projects: Project[] = [
     ],
     faq: [
       { q: L('언제 쓸 수 있나요?', 'When can I use it?'), a: L('아직 개발 중입니다. 공개되면 GitHub에 먼저 알리겠습니다.', 'It is still in development. The release will be announced on GitHub first.') },
-      { q: L('Camunda Modeler에서 만든 파일을 열 수 있나요?', 'Can it open files from Camunda Modeler?'), a: L('표준 BPMN 2.0 XML이면 열 수 있습니다. 결에서 저장한 파일도 표준 형식이라 다른 도구에서 열립니다.', 'Yes, if they are standard BPMN 2.0 XML. Files saved by Gyeol are standard too, so other tools can open them.') },
+      { q: L('Camunda Modeler나 Signavio에서 만든 파일을 열 수 있나요?', 'Can it open files from Camunda Modeler or Signavio?'), a: L('표준 BPMN 2.0 XML이면 열 수 있습니다. Camunda 7·8(Zeebe) 확장 속성과 Signavio 확장이 든 형식은 열고 다시 저장해도 내용이 빠지지 않는지 자동 테스트로 확인합니다. 결이 해석하지 못한 내용이 있으면 열 때 알려 줍니다. 결에서 저장한 파일도 표준 형식이라 다른 도구에서 열립니다.', 'Yes, if they are standard BPMN 2.0 XML. Automated tests check that files with Camunda 7 and 8 (Zeebe) extensions and Signavio extensions keep their content when opened and saved again. If anything cannot be interpreted, Gyeol tells you when the file opens. Files saved by Gyeol are standard too, so other tools can open them.') },
+      { q: L('종료할 때 저장하지 않은 내용은 어떻게 되나요?', 'What happens to unsaved work when I quit?'), a: L('데스크톱 앱은 창을 닫을 때와 메뉴나 ⌘Q로 종료할 때 저장하지 않은 탭이 있으면 먼저 묻습니다. Dock 메뉴의 종료나 로그아웃처럼 시스템이 끝내는 경우는 아직 묻지 않습니다.', 'The desktop app asks first if any tab has unsaved changes, both when you close the window and when you quit from the menu or with ⌘Q. Quitting from the Dock menu or logging out does not ask yet.') },
       { q: L('웹 버전은 데이터를 어디에 저장하나요?', 'Where does the web version keep data?'), a: L('서버가 없습니다. 세션 복구용 데이터는 브라우저 안에만 있고, 다이어그램은 내 파일로 저장합니다.', 'There is no server. Session recovery data stays in the browser, and diagrams are saved as your own files.') },
       { q: L('엑셀 정의서에는 무엇이 들어가나요?', 'What is in the spec spreadsheet?'), a: L('단계마다 번호, 담당(레인), 유형, 이전·다음 단계(분기 조건 포함), 설명이 들어가고 담당별 업무 시트가 따로 있습니다.', 'Each step’s number, owner (lane), type, previous and next steps with branch conditions, and description, plus a sheet per owner.') },
     ],
     gallery: [
+      {
+        img: gyeolValidationRules,
+        alt: L('검증 패널의 규칙 설정: 시작 이벤트 필요, 끊긴 요소, 도달할 수 없는 요소 같은 규칙마다 오류(기본)·경고 선택 상자', 'Rule settings in the validation panel: an error/warning selector for each rule such as start event required, disconnected element and unreachable element'),
+        caption: L('검증 패널의 규칙 설정 (파일에 함께 저장)', 'Rule settings in the validation panel (saved with the file)'),
+      },
+      {
+        img: gyeolLint,
+        alt: L('시작 이벤트만 있는 새 다이어그램에 오류 배지가 붙고 검증 버튼에 오류 수가 표시된 화면', 'A new diagram with only a start event shows error badges, and the Validate button shows the count'),
+        caption: L('미완성 다이어그램에 붙은 오류 배지', 'Error badges on an unfinished diagram'),
+      },
       {
         img: gyeolHome,
         alt: L('결 시작 화면: 새 다이어그램, 파일 열기, 예제 둘러보기', 'Gyeol start screen: new diagram, open file, browse examples'),
@@ -791,6 +931,10 @@ export const projects: Project[] = [
       title: L('공개 소식을 받아 보세요', 'Hear about the release'),
       body: L('공개 일정은 GitHub에서 가장 먼저 알립니다.', 'The release will be announced on GitHub first.'),
     },
+    updates: [
+      { date: '2026-12-31', text: L('BPMN 검증 패널: 문제 목록, 요소로 이동, 파일별 규칙 설정', 'BPMN validation panel: problem list, jump to element, per-file rule settings') },
+      { date: '2026-12-30', text: L('해석하지 못한 내용 경고, ⌘Q 종료 시 저장 확인', 'Warning for content that could not be read; save prompt when quitting with ⌘Q') },
+    ],
   },
 ];
 

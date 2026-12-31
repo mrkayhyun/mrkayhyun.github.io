@@ -40,7 +40,7 @@ const appLd = {
   applicationCategory: 'DeveloperApplication',
   author: { '@type': 'Person', name: 'DongHyun Kim', url: links.github },
   ...(p.public
-    ? { softwareVersion: '1.5.0', license: 'https://opensource.org/licenses/MIT', codeRepository: 'https://github.com/mrkayhyun/gito', operatingSystem: 'macOS, Linux, Windows' }
+    ? { softwareVersion: '1.6.1', license: 'https://opensource.org/licenses/MIT', codeRepository: 'https://github.com/mrkayhyun/gito', operatingSystem: 'macOS, Linux, Windows' }
     : {}),
 };
 const faqLd = {
@@ -139,7 +139,7 @@ const faqLd = {
                 <table class="bench-table">
                   <caption id={`bench-cap-${i}`}>{tb.title[lang]}</caption>
                   <thead>
-                    <tr><th scope="col">{t.benchMeasure}</th>{tb.head.map((h) => <th scope="col">{h}</th>)}</tr>
+                    <tr><th scope="col">{t.benchMeasure}</th>{tb.head.map((h) => <th scope="col">{typeof h === 'string' ? h : h[lang]}</th>)}</tr>
                   </thead>
                   <tbody>
                     {tb.rows.map((r) => (

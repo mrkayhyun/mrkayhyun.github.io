@@ -20,6 +20,7 @@ const href = projectHref(lang, p.slug);
     </div>
     <h3><a class="card-link" href={href}>{p.name[lang]}</a></h3>
     <p class="card-tagline">{p.tagline[lang]}</p>
+    {p.updates[0] && <p class="card-latest"><span class="card-latest-label">{t.cardLatest} · <time datetime={p.updates[0].date}>{p.updates[0].date}</time></span> {p.updates[0].text[lang]}</p>}
     <ul class="tags" aria-label={t.tech}>
       {p.tech.slice(0, 3).map((x) => <li>{x}</li>)}
     </ul>
