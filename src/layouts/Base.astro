@@ -15,9 +15,12 @@ interface Props {
   /** Path under /public of the OG image. */
   og?: string;
   noindex?: boolean;
+  /** Design proposal preview (design/site-refresh-proposal). Always noindex. */
+  variant?: 'a' | 'b' | 'c';
 }
 
-const { lang, title, description, path, altPath, og = '/og/default.png', noindex = false } = Astro.props;
+const { lang, title, description, path, altPath, og = '/og/default.png', noindex: noindexProp = false, variant } = Astro.props;
+const noindex = noindexProp || !!variant;
 const t = ui[lang];
 const fullTitle = title ? `${title} · ${t.siteName}` : t.siteTitle;
 const desc = description ?? t.siteDescription;
@@ -27,7 +30,7 @@ const koPath = lang === 'ko' ? path : altPath;
 const enPath = lang === 'en' ? path : altPath;
 ---
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} data-variant={variant}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

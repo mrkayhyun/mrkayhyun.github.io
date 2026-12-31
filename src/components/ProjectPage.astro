@@ -7,8 +7,8 @@ import Lightbox from './Lightbox.astro';
 import { getProject, projects, sharedDemoNote } from '../data/projects';
 import { homeHref, links, projectHref, ui, type Lang } from '../data/site';
 
-interface Props { lang: Lang; slug: string }
-const { lang, slug } = Astro.props;
+interface Props { lang: Lang; slug: string; variant?: 'a' | 'b' | 'c' }
+const { lang, slug, variant } = Astro.props;
 const t = ui[lang];
 const p = getProject(slug);
 const path = projectHref(lang, slug);
@@ -49,11 +49,11 @@ const faqLd = {
   mainEntity: p.faq.map((f) => ({ '@type': 'Question', name: f.q[lang], acceptedAnswer: { '@type': 'Answer', text: f.a[lang] } })),
 };
 ---
-<Base lang={lang} path={path} altPath={altPath} title={p.name[lang]} description={`${p.tagline[lang]}. ${p.summary[lang]}`} og={`/og/${slug}.png`}>
+<Base lang={lang} path={path} altPath={altPath} title={p.name[lang]} description={`${p.tagline[lang]}. ${p.summary[lang]}`} og={`/og/${slug}.png`} variant={variant}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(appLd)} />
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(faqLd)} />
 
-  <article class="product" style={`--accent:${p.accent}`}>
+  <article class="product" data-slug={slug} style={`--accent:${p.accent}`}>
     <section class="p-hero" aria-labelledby="p-title">
       <div class="wrap">
         <nav class="crumb" aria-label={lang === 'ko' ? '이동 경로' : 'Breadcrumb'}><a href={`${homeHref(lang)}#projects`}>{t.backHome}</a></nav>
@@ -79,7 +79,7 @@ const faqLd = {
                 <figcaption>{p.gif.caption[lang]}</figcaption>
               </figure>
             ) : (
-              <Shot shot={p.cover} lang={lang} eager sizes="(max-width: 1000px) 100vw, 640px" />
+              <Shot shot={p.cover} lang={lang} eager sizes={variant === 'a' ? '(max-width: 1180px) 100vw, 1120px' : '(max-width: 1000px) 100vw, 640px'} />
             )}
           </div>
         </div>

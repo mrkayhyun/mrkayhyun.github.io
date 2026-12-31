@@ -2,7 +2,7 @@
 interface Props { slug: string; size?: number }
 const { slug, size = 44 } = Astro.props;
 ---
-<svg class="project-icon" viewBox="0 0 48 48" width={size} height={size} aria-hidden="true">
+<svg class="project-icon" data-slug={slug} viewBox="0 0 48 48" width={size} height={size} aria-hidden="true">
   {slug === 'gito' && (
     <>
       <rect width="48" height="48" rx="12" fill="#e8590c" />

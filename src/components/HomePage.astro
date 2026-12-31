@@ -6,8 +6,8 @@ import avatar from '../assets/avatar.jpg';
 import { projects } from '../data/projects';
 import { links, projectHref, stack, ui, type Lang } from '../data/site';
 
-interface Props { lang: Lang }
-const { lang } = Astro.props;
+interface Props { lang: Lang; variant?: 'a' | 'b' | 'c' }
+const { lang, variant } = Astro.props;
 const t = ui[lang];
 const path = lang === 'ko' ? '/' : '/en/';
 const altPath = lang === 'ko' ? '/en/' : '/';
@@ -24,7 +24,7 @@ const personLd = {
   sameAs: [links.github, links.blog, links.linkedin],
 };
 ---
-<Base lang={lang} path={path} altPath={altPath}>
+<Base lang={lang} path={path} altPath={altPath} variant={variant}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(personLd)} />
 
   <section class="hero wrap" aria-labelledby="hero-title">
@@ -59,7 +59,7 @@ const personLd = {
     <h2 id="projects-title">{t.projectsTitle}</h2>
     <p class="section-lead">{t.projectsLead}</p>
     <div class="cards">
-      {projects.map((p) => <ProjectCard project={p} lang={lang} />)}
+      {projects.map((p) => <ProjectCard project={p} lang={lang} wide={variant === 'a' || variant === 'b'} />)}
     </div>
     <h3 class="sub" id="recent-title">{t.recentTitle}</h3>
     <p class="section-lead">{t.recentLead}</p>
