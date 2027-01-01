@@ -15,7 +15,8 @@ import gitoPr from '../assets/shots/gito/pr.webp';
 import lumenRun from '../assets/shots/lumen/run.webp';
 import lumenSearch from '../assets/shots/lumen/search.webp';
 import lumenHistory from '../assets/shots/lumen/history.webp';
-import lumenConnect from '../assets/shots/lumen/connect.webp';
+import lumenConnect from '../assets/shots/lumen/connect-sqlserver.webp';
+import lumenDuckdb from '../assets/shots/lumen/duckdb-files.webp';
 import lumenSettings from '../assets/shots/lumen/settings.webp';
 import lumenDark from '../assets/shots/lumen/dark-inspector.webp';
 import lumenCompletion from '../assets/shots/lumen/completion.webp';
@@ -391,8 +392,8 @@ export const projects: Project[] = [
     status: L('개발 중 · 베타 준비', 'In development · beta prep'),
     tagline: L('큰 결과도 가볍게 다루는 데스크톱 DB 클라이언트', 'A desktop database client that stays light with large results'),
     summary: L(
-      'PostgreSQL, MySQL/MariaDB, SQLite에 연결해 SQL을 쓰고 실행하고, 스키마를 둘러보고 비교하고, 결과를 편집합니다. Rust 코어가 결과를 나눠 받아 화면에 보이는 행만 그리기 때문에 100만 행 결과도 부드럽게 스크롤하는 것을 목표로 합니다.',
-      'Connect to PostgreSQL, MySQL/MariaDB or SQLite to write and run SQL, browse and compare schemas, and edit results. A Rust core fetches results in batches and only draws the visible rows, aiming to keep even a million-row result smooth to scroll.',
+      'PostgreSQL, MySQL/MariaDB, SQLite, SQL Server에 연결해 SQL을 쓰고 실행하고, 스키마를 둘러보고 비교하고, 결과를 편집합니다. DuckDB는 선택 기능이라 별도 빌드에서만 쓸 수 있습니다. Rust 코어가 결과를 나눠 받아 화면에 보이는 행만 그리기 때문에 100만 행 결과도 부드럽게 스크롤하는 것을 목표로 합니다.',
+      'Connect to PostgreSQL, MySQL/MariaDB, SQLite or SQL Server to write and run SQL, browse and compare schemas, and edit results. DuckDB is an optional feature, available only in a separate build. A Rust core fetches results in batches and only draws the visible rows, aiming to keep even a million-row result smooth to scroll.',
     ),
     tech: ['Rust', 'Tauri 2', 'React', 'TypeScript', 'CodeMirror 6'],
     accent: '#1d4ed8',
@@ -402,8 +403,8 @@ export const projects: Project[] = [
       caption: L('100만 행 결과와 실행 통계(첫 배치 시간, 메모리, 디스크로 내린 양)', 'A one-million-row result with run statistics (first batch, memory, data spilled to disk)'),
     },
     shotNote: L(
-      '화면은 개발 중인 빌드를 DB 없이 도는 브라우저 데모 모드로 띄워 찍었습니다. 스키마와 행은 데모용으로 만든 가짜 데이터이고, 연결 이름(demo-analytics, demo-prod)도 데모용입니다. 실제 DB에 연결한 화면이 아닙니다.',
-      'Screens come from an in-development build running in its browser demo mode, which needs no database. The schema and rows are fake demo data, and the connection names (demo-analytics, demo-prod) are demo names too. None of it is a real database connection.',
+      '화면은 개발 중인 빌드를 DB 없이 도는 브라우저 데모 모드로 띄워 찍었습니다. 스키마와 행은 데모용으로 만든 가짜 데이터이고, 연결 이름(demo-analytics, demo-prod, demo-mssql, demo-files)과 연결 대화상자에 넣은 호스트·파일 경로도 예시입니다. 실제 DB에 연결한 화면이 아닙니다.',
+      'Screens come from an in-development build running in its browser demo mode, which needs no database. The schema and rows are fake demo data, and the connection names (demo-analytics, demo-prod, demo-mssql, demo-files) and the host and file paths typed into the connection dialog are examples. None of it is a real database connection.',
     ),
     problems: [
       {
@@ -451,8 +452,8 @@ export const projects: Project[] = [
         title: L('실행 전에 위험을 먼저 확인', 'See the risk before it runs'),
         body: L('Run을 누르면 먼저 EXPLAIN으로 실행 계획만 읽고(쿼리는 실행하지 않습니다), 큰 테이블 전체 스캔, 조건 없는 조인, LIMIT 없는 큰 결과, WHERE 없는 UPDATE·DELETE 같은 위험을 한 확인 창에 모아 보여 줍니다. 그대로 실행하거나, LIMIT을 붙여 실행하거나, 취소할 수 있습니다.', 'When you press Run, Lumen first reads the plan with EXPLAIN (the query does not run) and collects risks such as a full scan of a large table, a join without a condition, a large result with no LIMIT, or an UPDATE or DELETE without WHERE into one dialog. You can run it anyway, run it with a LIMIT, or cancel.'),
         points: {
-          ko: ['PostgreSQL, MySQL·MariaDB, SQLite의 실행 계획을 읽습니다', '경고 기준(예상 행 수, 비용)과 LIMIT 크기는 설정에서 바꿉니다', '계획을 읽지 못하거나 1.5초를 넘기면 계획 경고 없이 실행합니다(되돌릴 수 없는 문장 확인은 그대로 합니다)'],
-          en: ['Reads plans on PostgreSQL, MySQL/MariaDB and SQLite', 'Set the warning thresholds (estimated rows, cost) and the LIMIT size in Settings', 'If the plan cannot be read or takes over 1.5 s, the query runs without plan warnings (the check for statements that cannot be undone still applies)'],
+          ko: ['PostgreSQL, MySQL·MariaDB, SQLite, SQL Server(SHOWPLAN_XML), DuckDB의 실행 계획을 읽습니다', '경고 기준(예상 행 수, 비용)과 LIMIT 크기는 설정에서 바꿉니다', '계획을 읽지 못하거나 1.5초를 넘기면 계획 경고 없이 실행합니다(되돌릴 수 없는 문장 확인은 그대로 합니다)'],
+          en: ['Reads plans on PostgreSQL, MySQL/MariaDB, SQLite, SQL Server (SHOWPLAN_XML) and DuckDB', 'Set the warning thresholds (estimated rows, cost) and the LIMIT size in Settings', 'If the plan cannot be read or takes over 1.5 s, the query runs without plan warnings (the check for statements that cannot be undone still applies)'],
         },
         shot: {
           img: lumenPreflight,
@@ -473,8 +474,8 @@ export const projects: Project[] = [
         title: L('스키마 비교와 동기화 스크립트', 'Compare schemas and build a sync script'),
         body: L('왼쪽 레일의 Compare schemas에서 원본과 대상(두 연결, 또는 한 연결의 두 스키마)을 고르면 테이블과 뷰의 추가·삭제·변경이 트리로 나오고, 변경된 테이블은 컬럼·기본 키·FK·인덱스 단위로 펼쳐집니다. 고른 항목은 변경 표와 양쪽 DDL을 나란히 보여 줍니다. 체크한 항목만으로 동기화 스크립트를 만들어 대상 연결의 새 편집기 탭으로 엽니다. 스크립트는 그 자리에서 실행되지 않고, 탭에서 Run을 누르면 기존 실행 전 위험 점검을 그대로 거칩니다.', 'Open Compare schemas from the left rail and pick a source and a target (two connections, or two schemas on one). Added, removed and changed tables and views appear in a tree, and a changed table expands into columns, primary key, foreign keys and indexes. The selected item shows a change table and both DDLs side by side. A sync script built from only the checked items opens in a new editor tab on the target connection. Nothing runs there; pressing Run in that tab goes through the usual pre-run risk check.'),
         points: {
-          ko: ['PostgreSQL, MySQL·MariaDB, SQLite (같은 엔진끼리 비교)', 'DROP(테이블·뷰·컬럼)은 처음 선택에서 빠져 있습니다', '데이터가 줄거나 실패할 수 있는 변경(타입 축소, NOT NULL 추가 등)은 화면과 스크립트에 WARNING으로 표시합니다'],
-          en: ['PostgreSQL, MySQL/MariaDB and SQLite (same engine on both sides)', 'DROP of tables, views and columns is left out of the initial selection', 'Changes that can lose data or fail, such as narrowing a type or adding NOT NULL, are marked WARNING on screen and in the script'],
+          ko: ['PostgreSQL, MySQL·MariaDB, SQLite, SQL Server, DuckDB (같은 엔진끼리 비교)', 'DROP(테이블·뷰·컬럼)은 처음 선택에서 빠져 있습니다', '데이터가 줄거나 실패할 수 있는 변경(타입 축소, NOT NULL 추가 등)은 화면과 스크립트에 WARNING으로 표시합니다'],
+          en: ['PostgreSQL, MySQL/MariaDB, SQLite, SQL Server and DuckDB (same engine on both sides)', 'DROP of tables, views and columns is left out of the initial selection', 'Changes that can lose data or fail, such as narrowing a type or adding NOT NULL, are marked WARNING on screen and in the script'],
         },
         shot: {
           img: lumenCompare,
@@ -493,11 +494,32 @@ export const projects: Project[] = [
       },
       {
         title: L('보안 연결', 'Secure connections'),
-        body: L('PostgreSQL·MySQL·MariaDB·SQLite 연결을 만들고, TLS는 disable부터 verify-full까지 다섯 단계 SSL 모드를 고릅니다. 베스천을 거쳐야 하면 SSH 터널(비밀번호 또는 개인 키)을 켭니다. 비밀번호를 기억하게 하면 OS 키체인에 저장합니다.', 'Create PostgreSQL, MySQL, MariaDB or SQLite connections and choose one of five SSL modes, from disable to verify-full. Turn on an SSH tunnel (password or private key) when you go through a bastion. Remembered passwords are kept in the OS keychain.'),
+        body: L('PostgreSQL·MySQL·MariaDB·SQL Server 연결에서 TLS는 disable부터 verify-full까지 다섯 단계 SSL 모드를 고릅니다. 베스천을 거쳐야 하면 SSH 터널(비밀번호 또는 개인 키)을 켭니다. 비밀번호를 기억하게 하면 OS 키체인에 저장합니다.', 'For PostgreSQL, MySQL, MariaDB and SQL Server connections, choose one of five SSL modes, from disable to verify-full. Turn on an SSH tunnel (password or private key) when you go through a bastion. Remembered passwords are kept in the OS keychain.'),
         shot: {
           img: lumenConnect,
-          alt: L('새 연결 대화상자에서 SQLite를 선택해 데이터베이스 파일 입력란이 보이는 화면', 'New connection dialog with SQLite selected, showing the database file field'),
-          caption: L('연결 대화상자 (SQLite 선택)', 'The connection dialog with SQLite selected'),
+          alt: L('새 연결 대화상자에서 SQL Server를 고른 화면: 호스트 localhost, 포트 1433, 사용자 sa, SSL mode는 Require, SSH tunnel을 켜서 SSH 호스트·사용자·개인 키 입력란이 보임', 'New connection dialog with SQL Server selected: host localhost, port 1433, user sa, SSL mode Require, and SSH tunnel turned on with fields for the SSH host, user and private key'),
+          caption: L('연결 대화상자 (SQL Server, TLS와 SSH 터널)', 'The connection dialog (SQL Server with TLS and an SSH tunnel)'),
+        },
+      },
+      {
+        title: L('SQL Server 지원', 'SQL Server support'),
+        body: L('SQL Server 2022에서 테스트했습니다. 다른 엔진과 같이 결과 스트리밍, 실행 취소, 스키마 탐색, 그리드 편집, 실행 전 위험 점검, 스키마 비교가 됩니다. GO로 나눈 배치는 SSMS·sqlcmd처럼 배치 단위로 보냅니다.', 'Tested on SQL Server 2022. As with the other engines, it streams results, cancels running queries, browses the schema, edits the grid, checks risk before a run and compares schemas. Scripts split with GO are sent batch by batch, as SSMS and sqlcmd do.'),
+        points: {
+          ko: ['로그인은 SQL 인증만 됩니다. Windows 인증과 Entra ID(Azure AD) 인증은 아직 지원하지 않습니다', '툴바에서 기본 스키마를 바꿀 수 없습니다(dbo가 있으면 dbo)', 'TDS 8.0 strict 암호화 모드는 지원하지 않습니다'],
+          en: ['Sign-in is SQL authentication only. Windows authentication and Entra ID (Azure AD) are not supported yet', 'The default schema cannot be switched from the toolbar (it is dbo when dbo exists)', 'TDS 8.0 strict encryption is not supported'],
+        },
+      },
+      {
+        title: L('DuckDB로 Parquet·CSV 파일 바로 조회 · 선택 기능(별도 빌드)', 'Query Parquet and CSV files with DuckDB · optional (separate build)'),
+        body: L('DuckDB 파일이나 메모리 DB를 열 수 있고, Parquet·CSV 파일 경로(또는 *.csv 같은 glob)를 주면 파일마다 같은 이름의 뷰가 생겨 SELECT * FROM sales처럼 바로 조회합니다. 파일은 그 자리에서 읽고 복사하지 않습니다. 그리드 편집, 실행 전 점검, 스키마 비교도 됩니다. DuckDB는 빌드가 무거워 기본 빌드에서 빠져 있고, 따로 만든 빌드에만 들어갑니다.', 'Open a DuckDB file or an in-memory database, or give paths to Parquet and CSV files (or a glob such as *.csv): each file becomes a view with its name, so you can run SELECT * FROM sales straight away. Files are read in place, never copied. Grid editing, the pre-run check and schema comparison work too. DuckDB is heavy to build, so it is left out of the default build and only ships in a separate one.'),
+        points: {
+          ko: ['기본 빌드에서는 목록에 보이지만 연결하면 포함되지 않았다는 오류가 납니다', 'JSON 파일은 읽지 못합니다', 'TIMESTAMPTZ 값은 UTC로 보입니다'],
+          en: ['In the default build it appears in the list, but connecting reports that it was not compiled in', 'JSON files cannot be read', 'TIMESTAMPTZ values are shown in UTC'],
+        },
+        shot: {
+          img: lumenDuckdb,
+          alt: L('새 연결 대화상자에서 DuckDB를 고르고 Data files(Parquet, CSV)를 선택해 sales.parquet와 events/*.csv 두 경로를 넣은 화면', 'New connection dialog with DuckDB and Data files (Parquet, CSV) selected, listing sales.parquet and events/*.csv'),
+          caption: L('DuckDB 연결에서 데이터 파일 열기 (예시 경로)', 'Opening data files in a DuckDB connection (example paths)'),
         },
       },
       {
@@ -526,7 +548,8 @@ export const projects: Project[] = [
       { title: L('확인하고 반영', 'Review and apply'), body: L('그리드에서 값을 고치면 변경 SQL을 미리 보고 적용합니다. 수동 트랜잭션이면 마지막에 커밋하거나 롤백합니다.', 'Edit values in the grid, preview the generated SQL and apply it. In manual mode, commit or roll back at the end.') },
     ],
     platforms: [
-      { label: L('데이터베이스', 'Databases'), value: L('PostgreSQL(Redshift·CockroachDB 방언 포함), MySQL, MariaDB, SQLite', 'PostgreSQL (with Redshift and CockroachDB dialects), MySQL, MariaDB, SQLite') },
+      { label: L('데이터베이스', 'Databases'), value: L('PostgreSQL(Redshift·CockroachDB 방언 포함), MySQL, MariaDB, SQLite, SQL Server(2022에서 테스트, SQL 인증만)', 'PostgreSQL (with Redshift and CockroachDB dialects), MySQL, MariaDB, SQLite, SQL Server (tested on 2022, SQL authentication only)') },
+      { label: L('선택 기능(별도 빌드)', 'Optional (separate build)'), value: L('DuckDB: 파일·메모리 DB, Parquet·CSV 파일 바로 조회', 'DuckDB: file and in-memory databases, querying Parquet and CSV files directly') },
       { label: L('운영체제', 'Operating system'), value: L('macOS부터 준비 중 (다른 OS는 정해지지 않았습니다)', 'macOS first (other platforms not decided yet)') },
       { label: L('연결 보안', 'Connection security'), value: L('TLS 5단계 SSL 모드, SSH 터널, OS 키체인', 'TLS with five SSL modes, SSH tunnels, OS keychain') },
       { label: L('배포 상태', 'Availability'), value: L('공개 전 (베타 준비 중)', 'Not released yet (preparing a beta)') },
@@ -538,7 +561,9 @@ export const projects: Project[] = [
     ],
     faq: [
       { q: L('언제 쓸 수 있나요?', 'When can I use it?'), a: L('지금은 베타를 준비하고 있습니다. 공개 일정이 정해지면 GitHub에 먼저 알리겠습니다.', 'A beta is in preparation. The release will be announced on GitHub first.') },
-      { q: L('어떤 DB를 지원하나요?', 'Which databases are supported?'), a: L('PostgreSQL(Redshift·CockroachDB 방언 포함), MySQL, MariaDB, SQLite입니다.', 'PostgreSQL (including Redshift and CockroachDB dialects), MySQL, MariaDB and SQLite.') },
+      { q: L('어떤 DB를 지원하나요?', 'Which databases are supported?'), a: L('PostgreSQL(Redshift·CockroachDB 방언 포함), MySQL, MariaDB, SQLite, SQL Server입니다. SQL Server는 2022에서 테스트했고 SQL 인증만 됩니다. DuckDB는 선택 기능이라 별도 빌드에만 들어갑니다.', 'PostgreSQL (including Redshift and CockroachDB dialects), MySQL, MariaDB, SQLite and SQL Server. SQL Server was tested on 2022 and supports SQL authentication only. DuckDB is optional and only ships in a separate build.') },
+      { q: L('SQL Server에서 아직 안 되는 것은 무엇인가요?', 'What does not work on SQL Server yet?'), a: L('Windows 인증과 Entra ID(Azure AD) 로그인, 툴바의 기본 스키마 전환, TDS 8.0 strict 암호화 모드입니다. SQL 인증, TLS(SSL 모드 다섯 단계), SSH 터널은 됩니다.', 'Windows authentication and Entra ID (Azure AD) sign-in, switching the default schema from the toolbar, and TDS 8.0 strict encryption. SQL authentication, TLS (all five SSL modes) and SSH tunnels work.') },
+      { q: L('DuckDB는 왜 별도 빌드인가요?', 'Why is DuckDB a separate build?'), a: L('DuckDB는 C++ 소스 전체를 함께 컴파일해야 해서 빌드 시간이 길어지고 앱 실행 파일도 약 35 MB 커집니다. 그래서 기본 빌드에서는 빼 두었고, 기본 빌드에 넣을지는 아직 정하지 않았습니다.', 'DuckDB compiles its whole C++ source with the app, which lengthens the build and adds about 35 MB to the app binary. It is left out of the default build for now, and whether to include it by default is not decided yet.') },
       { q: L('비밀번호는 어디에 저장되나요?', 'Where are passwords stored?'), a: L('“Remember password”를 켰을 때만 OS 키체인에 저장합니다. 연결 정보 파일에는 비밀번호를 넣지 않습니다.', 'Only in the OS keychain, and only if you turn on “Remember password”. The connection file never contains passwords.') },
       { q: L('Windows나 Linux 버전도 나오나요?', 'Will there be Windows or Linux builds?'), a: L('지금은 macOS를 먼저 준비하고 있고, 다른 OS는 아직 정하지 않았습니다.', 'macOS comes first. Other platforms are not decided yet.') },
       { q: L('화면의 데이터는 실제 데이터인가요?', 'Is the data in the screenshots real?'), a: L('아닙니다. 브라우저 데모 모드가 만든 가짜 스키마와 합성 행입니다. 스키마 비교 화면도 데모 모드에 들어 있는 합성 비교 결과입니다.', 'No. It is a fake schema with synthetic rows from the browser demo mode. The schema comparison screens also show the demo mode’s synthetic comparison.') },
@@ -630,6 +655,8 @@ export const projects: Project[] = [
       body: L('공개 일정과 베타 소식은 GitHub에서 가장 먼저 알립니다.', 'Release dates and beta news go out on GitHub first.'),
     },
     updates: [
+      { date: '2027-01-01', text: L('SQL Server 지원 (2022에서 테스트, SQL 인증·TLS·SSH. Windows·Entra 인증은 미지원)', 'SQL Server support (tested on 2022; SQL authentication, TLS and SSH. Windows and Entra authentication not supported)') },
+      { date: '2027-01-01', text: L('DuckDB 지원, 선택 기능(별도 빌드): Parquet·CSV 파일 바로 조회', 'DuckDB support as an optional feature (separate build): query Parquet and CSV files directly') },
       { date: '2026-12-31', text: L('스키마 비교와 선택 항목만 담은 동기화 스크립트 (PostgreSQL·MySQL/MariaDB·SQLite)', 'Schema comparison and a sync script for just the items you pick (PostgreSQL, MySQL/MariaDB, SQLite)') },
       { date: '2026-12-31', text: L('휠 스크롤 첫 반응 개선: 100만 행에서 40.6 ms → 19.9 ms (p50)', 'Faster wheel-scroll response: 40.6 ms → 19.9 ms (p50) on a million rows') },
       { date: '2026-12-30', text: L('실행 전 쿼리 위험 점검: 실행 계획을 먼저 읽어 무거운 쿼리를 확인 창으로 알림', 'Pre-run risk check: reads the plan first and flags heavy queries in one dialog') },
