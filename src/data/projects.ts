@@ -131,14 +131,14 @@ export const projects: Project[] = [
       'A keyboard-driven Git TUI for staging part of a file, finding the commit that changed something, and resolving conflicts one hunk at a time. Each command opens one screen and drops you back at the shell when you are done.',
     ),
     tech: ['Go', 'Bubble Tea', 'Lip Gloss', 'GoReleaser'],
-    accent: '#e8590c',
+    accent: '#c2410c',
     cover: {
       img: gitoHunk,
       alt: L('gito status의 diff 화면에서 server.toml의 두 번째 변경 구간을 선택한 모습', 'gito status diff view with the second hunk of server.toml selected'),
       caption: L('변경 구간(hunk) 단위 스테이징', 'Hunk-level staging'),
     },
     gif: {
-      src: '/gito-demo.gif',
+      src: '/gito-demo.webp',
       width: 1440,
       height: 754,
       alt: L(
@@ -395,7 +395,7 @@ export const projects: Project[] = [
       'Connect to PostgreSQL, MySQL/MariaDB or SQLite to write and run SQL, browse and compare schemas, and edit results. A Rust core fetches results in batches and only draws the visible rows, aiming to keep even a million-row result smooth to scroll.',
     ),
     tech: ['Rust', 'Tauri 2', 'React', 'TypeScript', 'CodeMirror 6'],
-    accent: '#c2410c',
+    accent: '#1d4ed8',
     cover: {
       img: lumenRun,
       alt: L('Lumen 메인 화면: 왼쪽 스키마 탐색기, 가운데 SQL 편집기와 100만 행 결과 그리드, 오른쪽 쿼리 통계', 'Lumen main window: schema explorer, SQL editor with a one-million-row result grid, and query statistics'),
