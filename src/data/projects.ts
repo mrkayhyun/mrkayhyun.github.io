@@ -11,6 +11,10 @@ import gitoBlame from '../assets/shots/gito/blame.webp';
 import gitoBranch from '../assets/shots/gito/branch.webp';
 import gitoDoctor from '../assets/shots/gito/doctor.webp';
 import gitoPr from '../assets/shots/gito/pr.webp';
+import gitoGraph from '../assets/shots/gito/graph.webp';
+import gitoLogMerge from '../assets/shots/gito/log-merge.webp';
+import gitoLogLanes from '../assets/shots/gito/log-lanes.webp';
+import gitoMergeParent from '../assets/shots/gito/merge-parent1.webp';
 
 import lumenRun from '../assets/shots/lumen/run.webp';
 import lumenSearch from '../assets/shots/lumen/search.webp';
@@ -125,11 +129,11 @@ export const projects: Project[] = [
     slug: 'gito',
     name: L('Gito', 'Gito'),
     public: true,
-    status: L('공개 · MIT · v1.6.1', 'Public · MIT · v1.6.1'),
+    status: L('공개 · MIT · v1.8.0', 'Public · MIT · v1.8.0'),
     tagline: L('터미널에서 필요한 Git 작업만 골라 실행하세요', 'Run just the Git task you need, right in the terminal'),
     summary: L(
-      '같은 파일에서 필요한 부분만 커밋하고, 변경 이력을 검색하고, 충돌을 한 구간씩 해결하는 키보드 중심 Git TUI입니다. 명령마다 화면 하나가 열리고, 작업을 마치면 바로 셸로 돌아옵니다.',
-      'A keyboard-driven Git TUI for staging part of a file, finding the commit that changed something, and resolving conflicts one hunk at a time. Each command opens one screen and drops you back at the shell when you are done.',
+      '같은 파일에서 필요한 부분만 커밋하고, 변경 이력을 검색하고, 브랜치와 병합을 그래프로 보고, 충돌을 한 구간씩 해결하는 키보드 중심 Git TUI입니다. 명령마다 화면 하나가 열리고, 작업을 마치면 바로 셸로 돌아옵니다.',
+      'A keyboard-driven Git TUI for staging part of a file, finding the commit that changed something, seeing branches and merges as a graph, and resolving conflicts one hunk at a time. Each command opens one screen and drops you back at the shell when you are done.',
     ),
     tech: ['Go', 'Bubble Tea', 'Lip Gloss', 'GoReleaser'],
     accent: '#c2410c',
@@ -143,14 +147,14 @@ export const projects: Project[] = [
       width: 1440,
       height: 754,
       alt: L(
-        'gito에서 server.toml의 두 번째 변경 구간만 스테이징한 뒤 timeout을 검색해 커밋을 여는 데모',
-        'Demo: staging the second hunk of server.toml in gito, then searching the log for timeout and opening the matching commit',
+        'gito에서 server.toml의 두 번째 변경 구간만 스테이징하고, timeout을 검색해 커밋을 연 뒤, gito graph로 두 기능 브랜치의 병합을 보고, gito log에서 병합 커밋을 부모별 diff로 여는 데모',
+        'Demo: staging the second hunk of server.toml in gito, searching the log for timeout and opening the commit, viewing two merged feature branches in gito graph, then opening a merge in gito log and stepping through the diff against each parent',
       ),
-      caption: L('gito 저장소에 있는 데모 영상입니다.', 'The demo recording from the gito repository.'),
+      caption: L('gito 저장소에 있는 v1.8.0 데모 영상입니다.', 'The v1.8.0 demo recording from the gito repository.'),
     },
     shotNote: L(
-      '아래 화면은 예시용 저장소(가상의 작성자, example.com 메일)에서 찍었습니다. gito doctor 화면은 v1.6.1, gito pr 화면은 main 빌드, 나머지는 v1.5.0입니다. gito pr 화면은 GitHub을 부르지 않는 가짜 gh로 만든 예시 데이터입니다.',
-      'The screens below come from a sample repository with made-up authors and example.com addresses. The gito doctor screen is from v1.6.1, the gito pr screen from a main build, and the others from v1.5.0. The gito pr screen shows sample data from a fake gh that never calls GitHub.',
+      '아래 화면은 예시용 저장소(가상의 작성자, example.com 메일)에서 찍었습니다. 런처, gito graph, gito log 병합 화면은 v1.8.0, gito doctor 화면은 v1.6.1, gito pr 화면은 v1.7.0 출시 전 main 빌드, 나머지는 v1.5.0입니다. gito pr 화면은 GitHub을 부르지 않는 가짜 gh로 만든 예시 데이터입니다.',
+      'The screens below come from a sample repository with made-up authors and example.com addresses. The launcher, gito graph and gito log merge screens are from v1.8.0, the gito doctor screen from v1.6.1, the gito pr screen from a main build just before v1.7.0, and the others from v1.5.0. The gito pr screen shows sample data from a fake gh that never calls GitHub.',
     ),
     problems: [
       {
@@ -229,6 +233,50 @@ export const projects: Project[] = [
         },
       },
       {
+        title: L('브랜치와 병합을 그래프로 (gito graph)', 'Branches and merges as a graph (gito graph)'),
+        body: L(
+          'v1.8.0에 들어온 gito graph는 HEAD, 모든 로컬 브랜치, 모든 태그의 이력을 브랜치와 병합이 선으로 이어진 그래프로 보여 줍니다. 커밋마다 브랜치, 태그, HEAD가 붙고, Enter로 gito log와 같은 커밋 상세를 엽니다. 선은 git log --graph 출력을 읽지 않고 각 커밋의 부모로 계산하며, 스크롤하면 500개씩 더 불러옵니다.',
+          'gito graph, new in v1.8.0, shows the history of HEAD, every local branch and every tag, with branches and merges drawn as lanes. Each commit carries its branches, tags and HEAD, and Enter opens the same commit detail as gito log. The lanes are computed from each commit’s parents rather than read from git log --graph, and the next 500 commits load as you scroll.',
+        ),
+        points: {
+          ko: ['a로 원격 브랜치도 함께 표시', '좁은 터미널에서는 선을 줄이고 …로 숨긴 선을 표시'],
+          en: ['a adds remote branches', 'On a narrow terminal fewer lanes are drawn and … marks the hidden ones'],
+        },
+        shot: {
+          img: gitoGraph,
+          alt: L('gito graph: feature/cache와 feature/metrics가 main에 병합된 선, HEAD → main, feat/read-timeout 브랜치, v0.1.0·v0.2.0 태그가 표시된 12개 커밋', 'gito graph: 12 commits with lanes for feature/cache and feature/metrics merging into main, HEAD → main, the feat/read-timeout branch, and tags v0.1.0 and v0.2.0'),
+          caption: L('두 기능 브랜치가 main에 병합된 예시 저장소 (v1.8.0)', 'A sample repository with two feature branches merged into main (v1.8.0)'),
+        },
+      },
+      {
+        title: L('gito log에서 병합 커밋 구분', 'Merge commits stand out in gito log'),
+        body: L(
+          'v1.8.0부터 gito log는 병합 커밋 앞에 부모 수와 병합한 브랜치를 담은 배지([merge ×2 ← feature/cache])를 붙이고, 줄마다 브랜치, 태그, HEAD를 표시합니다. 브랜치 이름은 git과 GitHub이 쓰는 병합 커밋 제목에서 읽습니다. m을 누르면 전체, 병합 커밋만, 병합 커밋 제외가 차례로 바뀌고, 셸에서는 --merges, --no-merges로 같은 목록을 엽니다.',
+          'Since v1.8.0, gito log starts each merge commit with a badge giving its number of parents and the merged branch, such as [merge ×2 ← feature/cache], and every row shows its branches, tags and HEAD. The branch name is read from the merge subjects git and GitHub write. m cycles through all commits, merges only and no merges, and --merges or --no-merges opens the same lists from the shell.',
+        ),
+        points: {
+          ko: ['t로 gito graph와 같은 선을 목록 왼쪽에 그림 (기본은 꺼짐)', '기존 필터, / 검색, 500개 단위 불러오기는 그대로'],
+          en: ['t draws the gito graph lanes to the left of the list (off by default)', 'Filters, / search and 500-commit pages work as before'],
+        },
+        shot: {
+          img: gitoLogMerge,
+          alt: L('gito log: 6cb937f에 [merge ×2 ← feature/metrics] 배지와 HEAD → main, 8709c97에 [merge ×2 ← feature/cache] 배지와 v0.2.0 태그', 'gito log: 6cb937f with a [merge ×2 ← feature/metrics] badge and HEAD → main, 8709c97 with a [merge ×2 ← feature/cache] badge and tag v0.2.0'),
+          caption: L('병합 배지와 브랜치·태그 표시 (v1.8.0)', 'Merge badges with branches and tags (v1.8.0)'),
+        },
+      },
+      {
+        title: L('병합 커밋을 부모별 diff로', 'A merge’s diff against each parent'),
+        body: L(
+          '병합 커밋의 상세는 git show와 같은 결합 diff로 열립니다. p를 누르면 첫 번째 부모와의 diff, 두 번째 부모와의 diff로 차례로 바뀌고 다시 결합 diff로 돌아옵니다. 제목 아래 줄에 지금 어느 diff인지 표시됩니다. gito log와 gito graph 모두에서 됩니다.',
+          'The detail of a merge commit opens on git’s combined diff, as in git show. p steps to the diff against the first parent, then the second, and back to the combined diff, and the line under the subject says which one is shown. It works in both gito log and gito graph.',
+        ),
+        shot: {
+          img: gitoMergeParent,
+          alt: L('병합 커밋 6cb937f의 상세: diff against parent 1 of 2 (51ff3d4), METRICS.md에 두 줄 추가', 'Detail of merge commit 6cb937f: diff against parent 1 of 2 (51ff3d4), two lines added to METRICS.md'),
+          caption: L('첫 번째 부모와 비교하면 feature/metrics가 가져온 변경만 보입니다.', 'Against the first parent, only what feature/metrics brought in is shown.'),
+        },
+      },
+      {
         title: L('구간별 충돌 해결', 'Resolve conflicts hunk by hunk'),
         body: L(
           '병합·리베이스·체리픽이 충돌로 멈추면 충돌 화면이 열립니다. 구간마다 o(우리 쪽)·t(상대 쪽)·b(둘 다)를 고르고 w로 저장과 스테이징을 합니다. 모두 해결되면 c로 작업을 이어가고, A로 중단할 수 있습니다.',
@@ -273,19 +321,19 @@ export const projects: Project[] = [
         },
       },
       {
-        title: L('GitHub PR 화면 (gito pr) · 다음 릴리스에 포함 예정', 'GitHub pull requests (gito pr) · coming in the next release'),
+        title: L('GitHub PR 화면 (gito pr)', 'GitHub pull requests (gito pr)'),
         body: L(
-          'gito pr은 설치된 GitHub CLI(gh)를 통해 지금 브랜치의 PR(상태, 리뷰 결정, 체크 결과, 브랜치, 설명), 내가 연 PR, 내 리뷰를 기다리는 PR을 한 화면에서 보여 줍니다. 목록에서 PR을 골라 확인 후 체크아웃하고, n으로 지금 브랜치의 PR을 만듭니다. 토큰은 gito가 읽거나 저장하지 않고 gh가 다룹니다. main 브랜치에 병합된 기능이라 Homebrew나 릴리스 파일로 설치한 v1.6.1에는 아직 없습니다.',
-          'gito pr uses your installed GitHub CLI (gh) to show the current branch’s pull request (state, review decision, checks, branches, description), your open pull requests, and the ones waiting for your review. Pick one to check it out after a confirmation, or press n to open a pull request for the current branch. gh handles the token; gito never reads or stores it. It is merged on the main branch, so v1.6.1 from Homebrew or a release archive does not have it yet.',
+          'v1.7.0에 들어온 gito pr은 설치된 GitHub CLI(gh)를 통해 지금 브랜치의 PR(상태, 리뷰 결정, 체크 결과, 브랜치, 설명), 내가 연 PR, 내 리뷰를 기다리는 PR을 한 화면에서 보여 줍니다. c로 골라 둔 PR을 gh pr checkout으로 체크아웃하고, n으로 지금 브랜치의 PR 양식을 열어 gh pr create로 만듭니다. 양식의 제목과 본문은 기준 브랜치 이후 커밋으로 채워집니다. 토큰은 gito가 읽거나 저장하지 않고 gh가 다룹니다.',
+          'gito pr, new in v1.7.0, uses your installed GitHub CLI (gh) to show the current branch’s pull request (state, review decision, checks, branches, description), your open pull requests, and the ones waiting for your review. c checks the selected one out with gh pr checkout, and n opens a form for the current branch that runs gh pr create. The form fills the title and body from the commits since the base branch. gh handles the token; gito never reads or stores it.',
         ),
         points: {
-          ko: ['다음 릴리스에 들어갈 예정입니다. 지금 쓰려면 main에서 빌드해야 합니다(go install github.com/mrkayhyun/gito@main)', 'gh가 없거나 로그인하지 않았으면 그렇다고 알려 주고 아무것도 하지 않습니다', 'PR 만들기와 체크아웃은 실행 전에 한 번 더 묻습니다'],
-          en: ['It will ship in the next release. To use it now, build from main (go install github.com/mrkayhyun/gito@main)', 'Without gh, or when gh is not logged in, the screen says so and does nothing else', 'Creating and checking out a pull request both ask for confirmation first'],
+          ko: ['gh가 없거나 로그인하지 않았으면 그렇다고 알려 주고 아무것도 하지 않습니다', 'PR 만들기와 체크아웃은 실행 전에 y로 한 번 더 묻습니다', 'AI 공급자를 설정했다면 양식에서 ctrl+g로 제목·본문 초안을 받습니다 (AI 커밋 메시지와 같은 비밀 값 가리기 적용)'],
+          en: ['Without gh, or when gh is not logged in, the screen says so and does nothing else', 'Creating and checking out a pull request both ask for y first', 'With an AI provider configured, ctrl+g in the form drafts the title and body, with the same secret masking as AI commit messages'],
         },
         shot: {
           img: gitoPr,
           alt: L('gito pr의 현재 브랜치 화면: #42 feat(config): make read timeout configurable, 상태 OPEN, 리뷰 필요, 체크 통과 2개·진행 중 1개, feat/read-timeout → main', 'gito pr current-branch view: #42 feat(config): make read timeout configurable, state OPEN, review required, checks 2 passed and 1 pending, feat/read-timeout → main'),
-          caption: L('main 빌드의 gito pr (가짜 gh가 돌려준 예시 데이터)', 'gito pr from a main build (sample data from a fake gh)'),
+          caption: L('gito pr (v1.7.0 출시 전 main 빌드, 가짜 gh가 돌려준 예시 데이터)', 'gito pr (main build just before v1.7.0, sample data from a fake gh)'),
         },
       },
       {
@@ -295,20 +343,20 @@ export const projects: Project[] = [
           'Starting with v1.6.1, every release archive carries a GitHub artifact attestation (signed build provenance, SLSA). Run gh attestation verify with the GitHub CLI to confirm the file was built by this repository’s release workflow. Checking against checksums.txt still works as before.',
         ),
         points: {
-          ko: ['예: gh attestation verify gito_1.6.1_darwin_arm64.tar.gz --repo mrkayhyun/gito'],
-          en: ['Example: gh attestation verify gito_1.6.1_darwin_arm64.tar.gz --repo mrkayhyun/gito'],
+          ko: ['예: gh attestation verify gito_1.8.0_darwin_arm64.tar.gz --repo mrkayhyun/gito'],
+          en: ['Example: gh attestation verify gito_1.8.0_darwin_arm64.tar.gz --repo mrkayhyun/gito'],
         },
       },
       {
         title: L('런처 하나로 시작', 'One launcher for everything'),
         body: L(
-          'gito만 실행하면 기본 명령 목록이 뜨고, 1–9·0으로 앞의 열 개를 바로 엽니다. 직접 등록한 훅은 그 아래에 붙습니다. branch, stash, tag, remote, reflog, blame, rebase, cherry-pick, undo, worktree, config도 같은 방식으로 다룹니다.',
-          'Run gito with no arguments for the launcher and open the first ten commands with 1–9 or 0. Your own hooks are listed below them. Branch, stash, tag, remote, reflog, blame, rebase, cherry-pick, undo, worktree and config all work the same way.',
+          'gito만 실행하면 기본 명령 목록이 뜨고, 1–9·0으로 앞의 열 개를 바로 엽니다. 직접 등록한 훅은 그 아래에 붙습니다. branch, stash, tag, remote, reflog, blame, graph, sync, pr, rebase, cherry-pick, undo, worktree, config도 같은 방식으로 다룹니다. gito doctor는 메뉴 없이 셸에서 바로 실행합니다.',
+          'Run gito with no arguments for the launcher and open the first ten commands with 1–9 or 0. Your own hooks are listed below them. Branch, stash, tag, remote, reflog, blame, graph, sync, pr, rebase, cherry-pick, undo, worktree and config all work the same way. gito doctor runs straight from the shell, without the launcher.',
         ),
         shot: {
           img: gitoLauncher,
-          alt: L('gito 런처: status부터 config까지 번호가 붙은 명령 목록', 'gito launcher: a numbered list of commands from status to config'),
-          caption: L('번호나 방향키로 명령을 고릅니다.', 'Pick a command by number or with the arrow keys.'),
+          alt: L('gito 런처: status부터 config까지 번호가 붙은 19개 명령 목록, graph·sync·pr 포함', 'gito launcher: 19 numbered commands from status to config, including graph, sync and pr'),
+          caption: L('번호나 방향키로 명령을 고릅니다 (v1.8.0).', 'Pick a command by number or with the arrow keys (v1.8.0).'),
         },
       },
     ],
@@ -320,7 +368,7 @@ export const projects: Project[] = [
     ],
     platforms: [
       { label: L('운영체제', 'Operating systems'), value: L('macOS, Linux, Windows (릴리스 바이너리)', 'macOS, Linux and Windows (release binaries)') },
-      { label: L('설치', 'Install'), value: L('Homebrew(macOS·Linux), go install(Go 1.24.7 이상), 릴리스 압축 파일', 'Homebrew (macOS, Linux), go install (Go 1.24.7+), release archives') },
+      { label: L('설치', 'Install'), value: L('Homebrew(macOS·Linux), go install(Go 1.25 이상), 릴리스 압축 파일', 'Homebrew (macOS, Linux), go install (Go 1.25+), release archives') },
       { label: L('필요한 것', 'Requires'), value: L('PATH에 있는 Git', 'Git on your PATH') },
       { label: L('언어', 'UI languages'), value: L('한국어, 영어, 일본어, 중국어 (SSH 접속에서도 동작)', 'English, Korean, Japanese and Chinese (works over SSH)') },
       { label: L('색상', 'Colors'), value: L('터미널 배경에 맞춰 라이트·다크 자동, NO_COLOR 지원', 'Adapts to light and dark terminals; honors NO_COLOR') },
@@ -351,6 +399,11 @@ export const projects: Project[] = [
     ],
     gallery: [
       {
+        img: gitoLogLanes,
+        alt: L('gito log에서 t로 그래프 선을 켠 화면: 해시 왼쪽에 두 기능 브랜치의 병합 선', 'gito log with lanes turned on by t: merge lanes for two feature branches left of the hashes'),
+        caption: L('log: t로 gito graph와 같은 선 표시 (v1.8.0)', 'log: t draws the same lanes as gito graph (v1.8.0)'),
+      },
+      {
         img: gitoBlame,
         alt: L('gito blame server.toml: 줄마다 커밋, 작성자, 날짜 표시', 'gito blame server.toml: commit, author and date for each line'),
         caption: L('blame: 줄마다 마지막으로 바꾼 커밋', 'blame: the last commit to touch each line'),
@@ -363,15 +416,15 @@ export const projects: Project[] = [
     ],
     install: [
       { label: L('macOS · Linux (Homebrew)', 'macOS or Linux (Homebrew)'), code: 'brew install mrkayhyun/tap/gito' },
-      { label: L('Go 1.24.7 이상', 'Go 1.24.7 or newer'), code: 'go install github.com/mrkayhyun/gito@latest' },
+      { label: L('Go 1.25 이상', 'Go 1.25 or newer'), code: 'go install github.com/mrkayhyun/gito@latest' },
       { label: L('설치 확인', 'Check the install'), code: 'gito version' },
       { label: L('설정 점검', 'Check your setup'), code: 'gito doctor' },
-      { label: L('릴리스 파일 출처 확인 (GitHub CLI)', 'Verify a release archive (GitHub CLI)'), code: 'gh attestation verify gito_1.6.1_darwin_arm64.tar.gz --repo mrkayhyun/gito' },
+      { label: L('릴리스 파일 출처 확인 (GitHub CLI)', 'Verify a release archive (GitHub CLI)'), code: 'gh attestation verify gito_1.8.0_darwin_arm64.tar.gz --repo mrkayhyun/gito' },
     ],
     links: [
       { label: L('GitHub 저장소', 'GitHub repository'), href: 'https://github.com/mrkayhyun/gito' },
       { label: L('최신 릴리스 (macOS·Linux·Windows 바이너리)', 'Latest release (macOS, Linux and Windows binaries)'), href: 'https://github.com/mrkayhyun/gito/releases/latest' },
-      { label: L('v1.6.1 릴리스 노트', 'v1.6.1 release notes'), href: 'https://github.com/mrkayhyun/gito/releases/tag/v1.6.1' },
+      { label: L('v1.8.0 릴리스 노트', 'v1.8.0 release notes'), href: 'https://github.com/mrkayhyun/gito/releases/tag/v1.8.0' },
       { label: L('명령어와 단축키 문서', 'Commands and key bindings'), href: 'https://github.com/mrkayhyun/gito/blob/main/docs/commands.md' },
     ],
     cta: {
@@ -379,7 +432,8 @@ export const projects: Project[] = [
       body: L('한 줄이면 설치됩니다. 써 보고 불편한 점은 GitHub 이슈로 알려 주세요.', 'It installs with one command. Tell me what gets in your way through GitHub issues.'),
     },
     updates: [
-      { date: '2026-12-31', text: L('main에 gito pr(GitHub PR 화면) 병합, 다음 릴리스에 포함 예정 (v1.6.1에는 없음)', 'gito pr (GitHub pull request screen) merged on main; coming in the next release, not in v1.6.1') },
+      { date: '2027-01-02', text: L('v1.8.0 릴리스: 브랜치·병합을 선으로 그린 gito graph, gito log의 병합 배지·병합 필터(m)·그래프 선(t)·부모별 diff(p)', 'v1.8.0 released: gito graph draws branches and merges as lanes; gito log adds merge badges, a merge filter (m), graph lanes (t) and per-parent diffs (p)') },
+      { date: '2027-01-01', text: L('v1.7.0 릴리스: gh로 GitHub PR을 보고 체크아웃·생성하는 gito pr, 의존성 보안 업데이트, 소스 빌드에 Go 1.25 이상 필요', 'v1.7.0 released: gito pr views, checks out and creates GitHub pull requests through gh; dependency security updates; source builds need Go 1.25+') },
       { date: '2026-12-31', text: L('v1.6.1 릴리스: gito doctor로 설정 점검, 릴리스 파일 출처 증명(gh attestation verify)', 'v1.6.1 released: gito doctor checks your setup, and release archives carry verifiable build provenance (gh attestation verify)') },
     ],
   },
